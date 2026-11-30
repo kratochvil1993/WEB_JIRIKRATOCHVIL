@@ -36,12 +36,12 @@ Bezpečnostní hlavičky (`X-Frame-Options`, `X-Content-Type-Options`, `Referrer
 | --- | --- |
 | `index.html` | celý one-page web (hero, sekce web / portrét / marketing, kontaktní formulář přes Netlify Forms) |
 | `gdpr.html` | zásady ochrany osobních údajů |
-| `sitemap.html` | lidsky čitelná mapa webu (drž v souladu se `sitemap.xml`) |
+| `sitemap.html` | lidsky čitelná mapa webu (drž v souladu se `sitemap-pages.xml`) |
 | `404.html` | chybová stránka |
 | `style.css` → `style.min.css` | jediný stylesheet; definuje CSS proměnné, které `script.js` mění za běhu (scroll gradient) |
 | `script.js` → `script.min.js` | vanilla-JS IIFE: GSAP + ScrollTrigger animace + částicový `<canvas>` |
 | `cookie-consent.js` | cookie lišta + GTM (GTM-MPVVNJCG) — GTM se injektuje až po souhlasu |
-| `robots.txt` / `sitemap.xml` | strojově čitelné, publikují se as-is |
+| `robots.txt` / `sitemap-pages.xml` | strojově čitelné, publikují se as-is |
 | `assets/vendor/` | vendorovaná knihovna GSAP 3.12.5 — commitnutá as-downloaded, needitovat (Bootstrap ani ikonový font už se nepoužívají; ikony jsou inline SVG sprite v `index.html`) |
 | `assets/images/`, `assets/fav/`, `assets/logo.webp` | obrázky, favicony, logo |
 | `_design/` | git-ignored Claude Design handoff (kanonický zdroj designu) |

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://jirikratochvil.eu/sitemap.xml
+Sitemap: https://jirikratochvil.eu/sitemap-pages.xml
