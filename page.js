@@ -1288,7 +1288,7 @@
     function say(html, cb) {
       var d = document.createElement("div"); d.className = "code-line"; d.innerHTML = html; log.appendChild(d);
       var n = d.textContent.trim().length;
-      gsap.from(d, { width: 0, duration: Math.max(0.16, n * 0.011), ease: "steps(" + n + ")", clearProps: "width", onComplete: cb });
+      gsap.from(d, { width: 0, duration: Math.max(0.1, n * 0.005), ease: "steps(" + n + ")", clearProps: "width", onComplete: cb });
       gsap.to(log, { scrollTop: log.scrollHeight, duration: 0.3, overwrite: "auto" });
     }
     function play(items, done) { /* [[html, pauza před řádkem], ...] po řadě, pak done */
@@ -1300,10 +1300,11 @@
       })();
     }
     function propose(revised) {
+      bar.classList.add("is-on"); /* tlačítka hned s návrhem, ať je nikdo neprojede; klik platí až po dopsání (busy) */
       var p = props[idx % props.length];
       var items = revised ? [[agent("přepsáno, commit?"), 0.1]]
                           : [[agent(p.msg), 0.1], ['  <span class="tok-ok">' + p.diff + "</span>", 0.05]];
-      play(items, function () { busy = false; bar.classList.add("is-on"); });
+      play(items, function () { busy = false; });
     }
     function answer(items, next) {
       if (busy) return;
@@ -1601,14 +1602,14 @@
      na řádku = pauza před ním (střídání mluvčích v chatu). Bez animací vidět hotový text. */
   if (!reduceMotion) {
     gsap.utils.toArray("[data-type-code]").forEach(function (win) {
-      var tl = gsap.timeline({ scrollTrigger: { trigger: win, start: win.classList.contains("code-win--aside") ? "top 60%" : "top 85%", once: true } });
+      var tl = gsap.timeline({ scrollTrigger: { trigger: win, start: win.classList.contains("code-win--aside") ? "top 60%" : (win.classList.contains("code-win--chat") ? "top 95%" : "top 85%"), once: true } });
       var qs = win.querySelector(".q-line") ? buildQueries(win) : null;
       if (qs) tl.eventCallback("onComplete", qs.ready);
       if (win.classList.contains("code-win--chat")) {
         var chat = buildChat(win);
-        tl.eventCallback("onComplete", function () { gsap.delayedCall(0.3, chat.start); });
+        tl.eventCallback("onComplete", function () { gsap.delayedCall(0.1, chat.start); });
       }
-      var first = true, k = win.classList.contains("code-win--chat") ? 0.32 : (win.querySelector(".q-line") ? 0.3 : (parseFloat(win.getAttribute("data-type-speed")) || 1)); /* chat a dotazy píšou rychleji: čeká se na interakci */
+      var first = true, k = win.classList.contains("code-win--chat") ? 0.12 : (win.querySelector(".q-line") ? 0.3 : (parseFloat(win.getAttribute("data-type-speed")) || 1)); /* chat a dotazy píšou rychleji: čeká se na interakci */
       win.querySelectorAll(".code-line").forEach(function (line) {
         var n = line.textContent.trim().length;
         if (!n) return;
