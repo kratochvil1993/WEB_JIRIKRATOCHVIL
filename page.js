@@ -394,6 +394,189 @@
     });
   });
 
+  /* ---------------- Vlákna u tlačítka (.pill-btn[data-tendrils]: FAQ závěr, 404) ----------------
+     Když se myš přiblíží, z tlačítka se k ní natáhnou tenká vlákna a po odjetí pružně cvaknou zpět.
+     Plátno je jen v okolí tlačítka, leží pod ním a mimo animaci je schované (rAF neběží).
+     Jen myš; vypnuto při omezeném pohybu a na slabém HW. */
+  (function () {
+    var weak = !!(navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
+    if (reduceMotion || weak || !window.matchMedia("(hover:hover) and (pointer:fine)").matches) return;
+    var COUNT = 6, REACH = 100, WIDTH = 1.5, WAVE = 11;
+    var PAD = Math.ceil(REACH * 1.35 + 40);
+
+    Array.prototype.forEach.call(document.querySelectorAll(".pill-btn[data-tendrils]"), function (btn) {
+      var wrap = document.createElement("span");
+      var cv = document.createElement("canvas");
+      var ctx = cv.getContext("2d");
+      if (!ctx) return;
+      wrap.className = "tendrils";
+      cv.setAttribute("aria-hidden", "true");
+      wrap.style.margin = window.getComputedStyle(btn).margin;   /* odsazení přebírá obal */
+      btn.parentNode.insertBefore(wrap, btn);
+      wrap.appendChild(cv);
+      wrap.appendChild(btn);
+      btn.style.margin = "0";
+
+      var mouse = null, engaged = false, raf = 0, last = 0, root = 0, W = 0, H = 0;
+      var strands = [];
+      for (var i = 0; i < COUNT; i++) {
+        strands.push({
+          k: 110 + Math.random() * 90,   /* tuhost pružiny */
+          c: 12 + Math.random() * 5,     /* tlumení */
+          ph: Math.random() * 6.28,
+          f: 4 + Math.random() * 3,
+          w: 0.65 + Math.random() * 0.35,
+          e: 0, x: 0, y: 0, vx: 0, vy: 0, live: false
+        });
+      }
+
+      function resize() {
+        W = btn.offsetWidth; H = btn.offsetHeight;
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        cv.style.left = cv.style.top = -PAD + "px";
+        cv.style.width = W + 2 * PAD + "px";
+        cv.style.height = H + 2 * PAD + "px";
+        cv.width = Math.round((W + 2 * PAD) * dpr);
+        cv.height = Math.round((H + 2 * PAD) * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, PAD * dpr, PAD * dpr);
+      }
+      function local() {
+        var r = btn.getBoundingClientRect();
+        return { x: mouse.x - r.left, y: mouse.y - r.top };
+      }
+      /* Obrys tlačítka = kapsle (úsečka s poloměrem r). */
+      function distanceTo(p) {
+        var r = btn.offsetHeight / 2, cx = Math.max(r, Math.min(btn.offsetWidth - r, p.x));
+        return Math.hypot(p.x - cx, p.y - r) - r;
+      }
+      /* Délka po obvodu -> bod a vnější normála; 0 = levý konec horní hrany, po směru hodin. */
+      function at(s) {
+        var r = H / 2, line = W - H, arc = Math.PI * r, P = 2 * (line + arc), a;
+        s = ((s % P) + P) % P;
+        if (s < line) return { x: r + s, y: 0, nx: 0, ny: -1 };
+        s -= line;
+        if (s < arc) { a = -Math.PI / 2 + s / r; return { x: W - r + Math.cos(a) * r, y: r + Math.sin(a) * r, nx: Math.cos(a), ny: Math.sin(a) }; }
+        s -= arc;
+        if (s < line) return { x: W - r - s, y: H, nx: 0, ny: 1 };
+        s -= line;
+        a = Math.PI / 2 + s / r;
+        return { x: r + Math.cos(a) * r, y: r + Math.sin(a) * r, nx: Math.cos(a), ny: Math.sin(a) };
+      }
+      /* Délka po obvodu bodu nejbližšího kurzoru. */
+      function nearest(p) {
+        var r = H / 2, line = W - H, arc = Math.PI * r, a;
+        if (p.x > W - r) { a = Math.atan2(p.y - r, p.x - (W - r)); return line + (a + Math.PI / 2) * r; }
+        if (p.x < r) { a = Math.atan2(p.y - r, p.x - r); if (a < 0) a += 2 * Math.PI; return 2 * line + arc + (a - Math.PI / 2) * r; }
+        return p.y < r ? p.x - r : line + arc + (W - r - p.x);
+      }
+
+      function draw(s, a, t, i) {
+        var dx = s.x - a.x, dy = s.y - a.y, len = Math.hypot(dx, dy);
+        if (len < 2) return;
+        var px = -dy / len, py = dx / len, side = i % 2 ? 1 : -1;
+        var w1 = Math.sin(t * s.f + s.ph) * WAVE * s.e + side * len * 0.12;
+        var w2 = Math.cos(t * s.f * 0.8 + s.ph) * WAVE * s.e - side * len * 0.06;
+        var x1 = a.x + a.nx * len * 0.45 + px * w1, y1 = a.y + a.ny * len * 0.45 + py * w1;
+        var x2 = a.x + dx * 0.7 + px * w2, y2 = a.y + dy * 0.7 + py * w2;
+        /* Kořen vede až do osy tlačítka: mezi kolečkem a popiskem je pod obrysem prázdný klín,
+           vlákno začínající na obrysu by v něm viselo ve vzduchu. */
+        var depth = H / 2 * Math.min(1, len / 16), base = (WIDTH * s.w + 0.6) / 2;
+        var rx = a.x - a.nx * depth, ry = a.y - a.ny * depth;
+        var L = [[rx - a.ny * base, ry + a.nx * base]], R = [[rx + a.ny * base, ry - a.nx * base]], N = 24, n;
+        for (n = 0; n <= N; n++) {
+          var u = n / N, m = 1 - u;
+          var x = m * m * m * a.x + 3 * m * m * u * x1 + 3 * m * u * u * x2 + u * u * u * s.x;
+          var y = m * m * m * a.y + 3 * m * m * u * y1 + 3 * m * u * u * y2 + u * u * u * s.y;
+          var tx = 3 * m * m * (x1 - a.x) + 6 * m * u * (x2 - x1) + 3 * u * u * (s.x - x2);
+          var ty = 3 * m * m * (y1 - a.y) + 6 * m * u * (y2 - y1) + 3 * u * u * (s.y - y2);
+          var tl = Math.hypot(tx, ty) || 1;
+          var half = (WIDTH * s.w * Math.pow(m, 1.5) + 0.6) / 2;
+          L.push([x - ty / tl * half, y + tx / tl * half]);
+          R.push([x + ty / tl * half, y - tx / tl * half]);
+        }
+        var g = ctx.createLinearGradient(a.x, a.y, s.x, s.y);
+        g.addColorStop(0, "rgba(0,238,255,.95)");
+        g.addColorStop(1, "rgba(0,238,255,.55)");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.moveTo(L[0][0], L[0][1]);
+        for (n = 1; n < L.length; n++) ctx.lineTo(L[n][0], L[n][1]);
+        for (n = R.length - 1; n >= 0; n--) ctx.lineTo(R[n][0], R[n][1]);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, 1.4 * s.w, 0, 2 * Math.PI);
+        ctx.fill();
+      }
+
+      function frame(now) {
+        var dt = Math.max(0, Math.min((now - last) / 1000, 0.032)), t = now / 1000;
+        last = now;
+        var p = mouse && local();
+        var d = p ? distanceTo(p) : Infinity;
+        var was = engaged;
+        engaged = d > 2 && d < REACH * (was ? 1.3 : 1);   /* chytí se na hraně dosahu, pustí až o kus dál */
+
+        var P = 2 * (W - H) + Math.PI * H;
+        if (p && d > 2) {
+          var want = nearest(p);
+          if (!was && !strands.some(function (s) { return s.live; })) root = want;
+          root += (((want - root) % P + P * 1.5) % P - P / 2) * Math.min(1, dt * 12);
+        }
+
+        ctx.clearRect(-PAD, -PAD, W + 2 * PAD, H + 2 * PAD);
+        var alive = false;
+        strands.forEach(function (s, i) {
+          var offset = (i - (COUNT - 1) / 2) * Math.min(18, 80 / COUNT);
+          var a = at(root + offset + Math.sin(t * 1.3 + s.ph) * 3);
+          var gx = a.x, gy = a.y, goal = 0;
+          if (engaged) {   /* špička míří na okraj kroužku kurzoru */
+            goal = Math.max(0, Math.min(1, (REACH * 1.3 - d) / (REACH * 0.75))) * (0.8 + 0.2 * s.w);
+            var ang = Math.atan2(a.y - p.y, a.x - p.x) + offset * 0.035;
+            gx = a.x + (p.x + Math.cos(ang) * 11 - a.x) * goal;
+            gy = a.y + (p.y + Math.sin(ang) * 11 - a.y) * goal;
+          }
+          if (!s.live) {
+            if (!engaged) return;
+            s.live = true; s.x = a.x; s.y = a.y; s.vx = s.vy = s.e = 0;
+          }
+          var k = engaged ? s.k : s.k * 1.8;
+          s.vx += ((gx - s.x) * k - s.vx * s.c) * dt;
+          s.vy += ((gy - s.y) * k - s.vy * s.c) * dt;
+          s.x += s.vx * dt;
+          s.y += s.vy * dt;
+          s.e += (goal - s.e) * Math.min(1, dt * 8);
+          if (!engaged && Math.hypot(s.x - a.x, s.y - a.y) < 3) { s.live = false; return; }
+          alive = true;
+          draw(s, a, t, i);
+        });
+
+        if (alive || engaged) raf = window.requestAnimationFrame(frame);
+        else { raf = 0; cv.style.display = "none"; }
+      }
+
+      function wake() {
+        if (raf || !mouse) return;
+        var d = distanceTo(local());
+        if (d <= 2 || d >= REACH) return;
+        if (window.getComputedStyle(btn).opacity < 0.99) return;   /* tlačítko se ještě neodkrylo */
+        resize();
+        cv.style.display = "block";
+        last = window.performance.now();
+        raf = window.requestAnimationFrame(frame);
+      }
+
+      window.addEventListener("pointermove", function (e) {
+        var blocked = e.pointerType !== "mouse" || document.documentElement.classList.contains("modal-open");
+        mouse = blocked ? null : { x: e.clientX, y: e.clientY };
+        wake();
+      }, { passive: true });
+      window.addEventListener("scroll", wake, { passive: true });
+      btn.addEventListener("click", function () { mouse = null; });
+      document.documentElement.addEventListener("pointerleave", function () { mouse = null; });
+      window.addEventListener("blur", function () { mouse = null; });
+    });
+  })();
+
   /* ---------------- Custom cursor ---------------- */
   var cursor = document.getElementById("cursor");
   if (cursor && !isMobile) {

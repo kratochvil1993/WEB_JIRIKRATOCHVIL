@@ -2527,6 +2527,12 @@ html.is-home body.logo-lines #hero .cut-lines i{
 #proc .proc-tags{margin-top:1.75rem;}
 #proc .proc-tags .tag{display:inline-block;margin:0 .35rem .35rem 0;padding:.15rem .65rem;border-radius:999px;font-size:.78rem;font-weight:600;color:var(--fg);background:rgba(var(--magenta-rgb),.14);border:1px solid rgba(var(--magenta-rgb),.28);}
 
+/* Vlákna u tlačítka (page.js, .pill-btn[data-tendrils]): obal drží plátno pod tlačítkem */
+.tendrils{position:relative;display:inline-flex;}
+.tendrils>canvas{position:absolute;display:none;pointer-events:none;z-index:0;}
+.tendrils>.pill-btn{z-index:1;}
+.sub-cta:has(.tendrils){overflow-x:clip;}   /* v úzkém okně by plátno přidalo vodorovný scroll */
+
 /* Místa, kde kurzor říká popiskem, co se stane (page.js/script.js): systémový kurzor (ručička, křížek, ew-resize, textový)
    by se s kroužkem zdvojil, tak se schová. Až na konci souboru, aby přebil dřívější pravidla těchto prvků; kontaktní okno
    (<dialog>) má svůj systémový kurzor, kroužek je pod ním skrytý, proto tam textová pole vracejí text. */
