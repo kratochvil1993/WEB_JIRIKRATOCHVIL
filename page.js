@@ -361,17 +361,15 @@
       setRing({ progress: 0 });
       ScrollTrigger.create({ start: 0, end: "max", onUpdate: setRing, onRefresh: setRing });
     }
-    /* nad patičkou se tlačítko zastaví: o kolik patička zasahuje do okna, o tolik se zvedne (CSS "translate") */
+    /* nad patičkou se tlačítko zastaví: přesune se do obalu .tt-dock těsně před patičkou, který CSS drží přichycený dole
+       (position:sticky), takže ho posouvá sám prohlížeč. Dopočet polohy v JS chodil na mobilu o snímek pozdě a tlačítko
+       nad patičkou poskakovalo. */
     var ttFoot = document.querySelector("footer");
     if (ttFoot) {
-      var ttLift = function () {
-        toTopBtn.style.setProperty("--tt-lift", Math.max(0, window.innerHeight - ttFoot.getBoundingClientRect().top) + "px");
-      };
-      window.addEventListener("scroll", ttLift, { passive: true });
-      window.addEventListener("resize", ttLift);
-      window.addEventListener("load", ttLift);
-      if ("ResizeObserver" in window) new ResizeObserver(ttLift).observe(document.body);
-      ttLift();
+      var ttDock = document.createElement("div");
+      ttDock.className = "tt-dock";
+      ttFoot.parentNode.insertBefore(ttDock, ttFoot);
+      ttDock.appendChild(toTopBtn);
     }
     document.querySelectorAll(".footer-top").forEach(function (b) {
       b.addEventListener("click", function () { toTopBtn.click(); });

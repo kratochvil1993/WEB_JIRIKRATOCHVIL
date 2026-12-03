@@ -1373,8 +1373,11 @@ footer::after{
 /* ---------- Go to top button ---------- */
 /* Zobrazí se po 200 px scrollu (.visible, script.js/page.js). Vjezd je postupný: sklo naskočí s lehkým přeskokem,
    podklad kroužku se dokreslí po obvodu (2π·22 = 138.23), pak naběhne ukazatel postupu a chevron vyjede zespodu.
-   Skrytí je rychlé, bez zpoždění. Nad patičkou se tlačítko zastaví: JS píše --tt-lift (px, o kolik patička zasahuje
-   do okna) a "translate" je nezávislé na "transform" vjezdu. */
+   Skrytí je rychlé, bez zpoždění. Nad patičkou se tlačítko zastaví: JS ho přesune do .tt-dock (nulová výška, těsně před
+   patičkou, position:sticky u spodního okraje) a v něm je absolutně; dokud je patička mimo okno, drží se dole, pak
+   odjíždí s ní. Žádný dopočet polohy v JS (na mobilu poskakoval). */
+.tt-dock{position:sticky;bottom:0;height:0;z-index:900;}
+.tt-dock .to-top{position:absolute;}
 .to-top{
   position:fixed;
   right:1.5rem;
@@ -1396,7 +1399,6 @@ footer::after{
   opacity:0;
   visibility:hidden;
   transform:scale(.7);
-  translate:0 calc(var(--tt-lift,0px) * -1);
   transition:opacity .2s ease,transform .22s ease,visibility 0s .22s,color .2s ease;
 }
 /* Progress ring: the track replaces the old 1px border, the bar fills
