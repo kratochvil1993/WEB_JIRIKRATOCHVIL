@@ -1037,8 +1037,143 @@
     gsap.fromTo(pulseFx, { v: 0.8 }, { v: 0, duration: 1.5, ease: "power2.out", overwrite: true });
   }
 
+  /* ---------------- Logo z teček (po nečinnosti) ----------------
+     Když se chvíli nic neděje, tečky se pomalu poskládají do loga (body všude, kde je assets/logo.webp neprůhledné)
+     a obsah se ztlumí; pohyb myši, scroll, klik nebo klávesa je rozmetá. Čekání záleží na místě: úplný začátek 10 s,
+     úplný konec 4 s (jen poprvé za načtení, potom jako uprostřed), jinde 30 s, ať to nepřekáží při čtení. Posouvá se
+     jen VYKRESLENÁ pozice (p.x/p.y dál driftují), takže se po rozpadu nikde nic nenahromadí. Jen desktop s myší,
+     ne při omezeném pohybu ani na slabém HW; nespustí se, dokud je kurzor v textovém poli. */
+  var LOGO = { widthShare: 0.55, targets: 288, waitTop: 10, waitMid: 30, waitEnd: 4 };
+  var logoDots = { on: false, busy: false, endShown: false, startedAt: 0, last: 0, idleFrom: 0, actors: [], extras: [], img: null };
+  var logoEnabled = !lowPower && !weakHardware && window.matchMedia("(hover:hover) and (pointer:fine)").matches;
+
+  function logoTargets() {
+    var img = logoDots.img, iw = img.naturalWidth, ih = img.naturalHeight;
+    var c = document.createElement("canvas"); c.width = iw; c.height = ih;
+    var g = c.getContext("2d"); g.drawImage(img, 0, 0);
+    var data = g.getImageData(0, 0, iw, ih).data, opaque = 0;
+    for (var i = 3; i < data.length; i += 4) if (data[i] > 128) opaque++;
+    var step = Math.sqrt(opaque / (LOGO.targets * 1.5)) * 1.07;
+    var scale = Math.min(H * 0.62 / ih, W * LOGO.widthShare / iw);
+    var ox = W / 2 - iw * scale / 2, oy = H / 2 - ih * scale / 2 + 20;
+    var pts = [], row = 0;
+    for (var y = step / 2; y < ih; y += step * 0.866, row++) {
+      for (var x = (row % 2 ? step : step / 2); x < iw; x += step) {
+        if (data[(Math.floor(y) * iw + Math.floor(x)) * 4 + 3] > 128) {
+          pts.push({ x: ox + x * scale + (Math.random() - 0.5) * 2, y: oy + y * scale + (Math.random() - 0.5) * 2 });
+        }
+      }
+    }
+    return pts;
+  }
+  function logoClear() {
+    logoDots.actors.forEach(function (p) { delete p.logo; });
+    logoDots.actors = []; logoDots.extras = [];
+    logoDots.on = logoDots.busy = false;
+    document.documentElement.classList.remove("dots-dim", "dots-front");
+  }
+  function logoStart(now) {
+    var T = logoTargets();
+    if (!T.length) return;
+    /* Chybějící tečky se na dobu skládání přidají, po rozpadu zase zmizí. */
+    for (var i = particles.length; i < T.length; i++) {
+      var extra = makeParticle(); extra.extra = true; logoDots.extras.push(extra);
+    }
+    var pool = particles.concat(logoDots.extras);
+    pool.sort(function () { return Math.random() - 0.5; });
+    /* Párování zleva doprava, ať se dráhy zbytečně nekříží. */
+    pool = pool.slice(0, T.length).sort(function (a, b) { return a.x - b.x; });
+    T.sort(function (a, b) { return a.x - b.x; });
+    pool.forEach(function (p, k) {
+      p.logo = { f: 0, e: 0, x: p.x, y: p.y, tx: T[k].x, ty: T[k].y, wait: Math.random() * 1.4, dur: 2 + Math.random() * 1.4,
+                 out: 0.7 + Math.random() * 0.5, bend: (Math.random() - 0.5) * 140, phase: Math.random() * 6.28 };
+    });
+    logoDots.actors = pool;
+    logoDots.on = logoDots.busy = true;
+    logoDots.startedAt = now;
+    document.documentElement.classList.add("dots-dim", "dots-front");
+  }
+  function logoWake() {
+    logoDots.idleFrom = performance.now();
+    if (!logoDots.on) return;
+    logoDots.on = false;
+    document.documentElement.classList.remove("dots-dim");
+    /* rozutečení: krátké kopnutí, každá tečka svým směrem */
+    logoDots.actors.forEach(function (p) {
+      var dir = Math.random() * Math.PI * 2, k = (0.4 + Math.random() * 0.9) * p.logo.f;
+      p.vx += Math.cos(dir) * k; p.vy += Math.sin(dir) * k;
+    });
+  }
+  function logoStep(now) {
+    var dt = Math.min(0.05, (now - logoDots.last) / 1000); logoDots.last = now;
+    if (!logoDots.busy) {
+      var idle = (now - logoDots.idleFrom) / 1000;
+      if (idle < LOGO.waitEnd || document.hidden || !logoDots.img.complete || !logoDots.img.naturalWidth) return;
+      var focused = document.activeElement;
+      if (focused && /^(INPUT|TEXTAREA|SELECT)$/.test(focused.tagName)) return;
+      var y = window.pageYOffset || 0, wait = LOGO.waitMid, atEnd = false;
+      if (y < 80) wait = LOGO.waitTop;
+      else if (!logoDots.endShown && y + window.innerHeight >= document.documentElement.scrollHeight - 40) { wait = LOGO.waitEnd; atEnd = true; }
+      if (idle < wait) return;
+      if (atEnd) logoDots.endShown = true;
+      logoStart(now);
+      return;
+    }
+    var age = (now - logoDots.startedAt) / 1000, left = 0;
+    logoDots.actors.forEach(function (p) {
+      var m = p.logo;
+      if (!logoDots.on) m.f = Math.max(0, m.f - dt / m.out);
+      else if (age >= m.wait) m.f = Math.min(1, m.f + dt / m.dur);
+      left += m.f;
+    });
+    if (!logoDots.on && left === 0) logoClear();
+  }
+  /* Vykreslí tečku na cestě mezi její driftující pozicí (gx, gy) a místem v logu. */
+  function logoDot(p, gx, gy, now) {
+    var m = p.logo, f = m.f;
+    var e = f < 0.5 ? 4 * f * f * f : 1 - Math.pow(-2 * f + 2, 3) / 2;
+    var dx = m.tx - gx, dy = m.ty - gy, d = Math.hypot(dx, dy) || 1;
+    var bend = Math.sin(Math.PI * e) * m.bend;
+    var x = gx + dx * e - dy / d * bend + Math.sin(now / 800 + m.phase) * 1.3 * e;
+    var y = gy + dy * e + dx / d * bend + Math.cos(now / 950 + m.phase) * 1.3 * e;
+    ctx.beginPath();
+    ctx.fillStyle = "hsla(" + p.hue + "," + (45 + 35 * e) + "%," + (62 + 4 * e) + "%," + (p.extra ? 0.9 * e : 0.55 + 0.35 * e) + ")";
+    ctx.arc(x, y, p.size + (Math.max(1.5, p.size) - p.size) * e, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  function logoDrawExtras(now) {
+    logoDots.extras.forEach(function (p) {
+      if (!p.logo) return;
+      p.a += p.da;
+      p.x += Math.cos(p.a) * p.s + p.vx; p.y += Math.sin(p.a) * p.s + p.vy;
+      p.vx *= 0.985; p.vy *= 0.985;
+      logoDot(p, p.x, p.y, now);
+    });
+  }
+  if (logoEnabled) {
+    logoDots.img = new Image();
+    logoDots.img.src = "assets/logo.webp";
+    logoDots.last = logoDots.idleFrom = performance.now();
+    var dotsVeil = document.createElement("div");
+    dotsVeil.id = "dots-veil";
+    dotsVeil.setAttribute("aria-hidden", "true");
+    document.body.appendChild(dotsVeil);
+    var logoPX = -1, logoPY = -1;
+    window.addEventListener("mousemove", function (e) {
+      if (Math.abs(e.clientX - logoPX) + Math.abs(e.clientY - logoPY) < 2) return;
+      logoPX = e.clientX; logoPY = e.clientY; logoWake();
+    }, { passive: true });
+    ["mousedown", "wheel", "keydown", "touchstart", "scroll", "focusin"].forEach(function (type) {
+      window.addEventListener(type, logoWake, { passive: true });
+    });
+    document.addEventListener("visibilitychange", logoWake);
+    window.addEventListener("resize", function () { logoClear(); logoWake(); });
+  }
+
   function drawParticles() {
     ctx.clearRect(0, 0, W, H);
+    var now = performance.now();
+    if (logoEnabled) logoStep(now);
     var linky = activeConfig.linky && !lowPower;
     var burst = heroFx.burst + pulseFx.v;
     var sy = window.pageYOffset || 0;
@@ -1091,14 +1226,19 @@
         gy += (p.y - H / 2) * k;
       }
 
-      ctx.beginPath();
-      ctx.fillStyle = "hsla(" + p.hue + ",45%,62%,.55)";
-      ctx.arc(gx, gy, p.size, 0, Math.PI * 2);
-      ctx.fill();
+      if (p.logo) {
+        logoDot(p, gx, gy, now);
+      } else {
+        ctx.beginPath();
+        ctx.fillStyle = "hsla(" + p.hue + ",45%,62%,.55)";
+        ctx.arc(gx, gy, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
 
-      if (linky) {
+      if (linky && !p.logo) {
         for (var j = idx + 1; j < particles.length; j++) {
           var q = particles[j];
+          if (q.logo) continue;
           var qx = q.x, qy = q.y;
           if (bv) {
             var qk = bv * (0.45 + q.size * 0.15);
@@ -1123,6 +1263,7 @@
         }
       }
     });
+    logoDrawExtras(now);
     requestAnimationFrame(drawParticles);
   }
   drawParticles(); // always draw, just fewer particles when lowPower

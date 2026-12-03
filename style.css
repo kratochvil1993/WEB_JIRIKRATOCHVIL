@@ -2527,6 +2527,11 @@ html.is-home body.logo-lines #hero .cut-lines i{
 #proc .proc-tags{margin-top:1.75rem;}
 #proc .proc-tags .tag{display:inline-block;margin:0 .35rem .35rem 0;padding:.15rem .65rem;border-radius:999px;font-size:.78rem;font-weight:600;color:var(--fg);background:rgba(var(--magenta-rgb),.14);border:1px solid rgba(var(--magenta-rgb),.28);}
 
+/* Logo z teček (script.js, jen úvodní stránka): závoj přes obsah a plátno s tečkami dočasně nad ním */
+#dots-veil{position:fixed;inset:0;z-index:1500;pointer-events:none;background:rgba(6,13,19,.88);opacity:0;visibility:hidden;transition:opacity .6s ease,visibility 0s linear .6s;}
+html.dots-dim #dots-veil{opacity:1;visibility:visible;transition:opacity 2.4s ease .3s,visibility 0s;}
+html.dots-front #particle-canvas{z-index:1501;}
+
 /* Vlákna u tlačítka (page.js, .pill-btn[data-tendrils]): obal drží plátno pod tlačítkem */
 .tendrils{position:relative;display:inline-flex;}
 .tendrils>canvas{position:absolute;display:none;pointer-events:none;z-index:0;}
