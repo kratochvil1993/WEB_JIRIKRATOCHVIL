@@ -580,11 +580,38 @@
   /* ---------------- Custom cursor ---------------- */
   var cursor = document.getElementById("cursor");
   if (cursor && !isMobile) {
-    var curX = 0, curY = 0;
+    /* Poloha kroužku (zrcadlo v page.js / script.js): dokud myš není známá, je schovaný a při prvním pohybu na ni skočí
+       (jinak přijížděl z levého horního rohu). Na další stránku si polohu předá přes sessionStorage, takže po kliknutí
+       na odkaz je hned pod myší; po odjetí myši z okna se schová. Schovává se inline stylem, ne CSS třídou: starý skript
+       z cache spolu s novým CSS by jinak nechal stránku bez kurzoru (body má cursor:none). */
+    var curX = 0, curY = 0, curOn = false;
+    var placeCursor = function (x, y) {
+      curX = x; curY = y; curOn = true;
+      gsap.killTweensOf(cursor, "x,y");
+      gsap.set(cursor, { x: x, y: y });
+      cursor.style.visibility = "";
+    };
+    var hideCursor = function () { curOn = false; cursor.style.visibility = "hidden"; };
+    var restoreCursor = function () {
+      try {
+        var p = (sessionStorage.getItem("curpos") || "").split(",");
+        sessionStorage.removeItem("curpos");
+        if (p.length === 3 && Date.now() - p[2] < 15000) placeCursor(+p[0], +p[1]);
+      } catch (e) { /* bez ukládání */ }
+    };
+    hideCursor();
     window.addEventListener("mousemove", function (e) {
+      if (!curOn) { placeCursor(e.clientX, e.clientY); return; }
       curX = e.clientX; curY = e.clientY;
       gsap.to(cursor, { x: e.clientX, y: e.clientY, duration: 0.15, ease: "power2.out" });
     });
+    document.documentElement.addEventListener("mouseleave", hideCursor);
+    window.addEventListener("pagehide", function () {
+      if (!curOn) return;
+      try { sessionStorage.setItem("curpos", curX + "," + curY + "," + Date.now()); } catch (e) { /* bez ukládání */ }
+    });
+    window.addEventListener("pageshow", function (e) { if (e.persisted) { hideCursor(); restoreCursor(); } });
+    restoreCursor();
     /* Kontextový kurzor (zrcadlo v page.js / script.js — drž oba bloky stejné): druh prvku pod myší → .hover + data-k
        (CSS u #cursor). Klíč je buď druh (copy, photo, link, ext, text, hover), nebo "label|text" = pilulka s popiskem
        (data-label, šířka z --cw). photo = fotka v galerii, copy = copy tlačítko, link/ext = odkaz (↗ ven), text = pole
