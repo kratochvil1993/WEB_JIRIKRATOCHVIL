@@ -411,7 +411,7 @@
     });
   });
 
-  /* ---------------- Vlákna u tlačítka ([data-tendrils]: FAQ závěr, 404, portfolio, Odeslat, zapni debug, životopis na O mně) ----------------
+  /* ---------------- Vlákna u tlačítka ([data-tendrils]: FAQ závěr, 404, portfolio, Odeslat, zapni debug, životopis na O mně; zrcadlo ve script.js) ----------------
      Když se myš přiblíží, z tlačítka se k ní natáhnou tenká vlákna a po odjetí pružně cvaknou zpět.
      Plátno je jen v okolí tlačítka, leží pod ním a mimo animaci je schované (rAF neběží).
      Jen myš; vypnuto při omezeném pohybu a na slabém HW. */
@@ -535,13 +535,19 @@
         ctx.fill();
       }
 
+      /* tlačítko je v klidu: neposouvá ho animace (plátno drží obal, ten se nehýbe) a je plně vidět */
+      function atRest() {
+        var b = btn.getBoundingClientRect(), w = wrap.getBoundingClientRect();
+        return Math.abs(b.left - w.left) < 1.5 && Math.abs(b.top - w.top) < 1.5 && window.getComputedStyle(btn).opacity > 0.99;
+      }
+
       function stop() {
         raf = 0; engaged = false; cv.style.display = "none"; wrap.classList.remove("is-reaching");
         strands.forEach(function (s) { s.live = false; });
       }
 
       function frame(now) {
-        if (!btn.offsetWidth) { stop(); return; }   /* formulář odeslán nebo modal zavřený */
+        if (!btn.offsetWidth || !atRest()) { stop(); return; }   /* formulář odeslán, modal zavřený nebo tlačítko odjíždí */
         var dt = Math.max(0, Math.min((now - last) / 1000, 0.032)), t = now / 1000;
         last = now;
         var p = mouse && local();
@@ -592,7 +598,7 @@
         if (raf || !mouse || btn.disabled || !btn.offsetWidth) return;
         var d = distanceTo(local());
         if (d <= 2 || d >= REACH) return;
-        if (window.getComputedStyle(btn).opacity < 0.99) return;   /* tlačítko se ještě neodkrylo */
+        if (!atRest()) return;   /* tlačítko se ještě neodkrylo nebo se hýbe */
         resize();
         cv.style.display = "block";
         last = window.performance.now();
