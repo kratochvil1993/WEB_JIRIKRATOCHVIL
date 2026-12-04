@@ -2430,7 +2430,8 @@ html.is-home body.logo-lines #hero .cut-lines i{
 .sub-grid.cols-3 .feature-card .ref-links{margin-top:auto;padding-top:.9rem;margin-bottom:0;}
 
 /* Boční šikmé značky sekcí (o-mne.html): řez 13° z loga, od 1200 px; JS v page.js, markup <nav class="sec-index"> */
-.sec-index{counter-reset:si;position:fixed;right:14px;top:50%;z-index:6;display:none;flex-direction:column;gap:6px;transform:translateY(-50%);opacity:0;pointer-events:none;transition:opacity .4s ease;}
+/* z-index 901 = nad tlačítkem nahoru (900), aby ho vyjíždějící popisek značky překryl; pod navbarem */
+.sec-index{counter-reset:si;position:fixed;right:14px;top:50%;z-index:901;display:none;flex-direction:column;gap:6px;transform:translateY(-50%);opacity:0;pointer-events:none;transition:opacity .4s ease;}
 .sec-index.is-show{opacity:1;pointer-events:auto;}
 @media (min-width:1200px){
   .sec-index{display:flex;}
