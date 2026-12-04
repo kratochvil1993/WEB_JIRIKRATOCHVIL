@@ -34,6 +34,25 @@
     if (auto) window.addEventListener("load", function () { setTimeout(load, 300); });
   })();
 
+  /* Pozvánka k debugu v textu stránky (web.html, sekce Technologie): druhý vchod k témuž režimu.
+     Jen kliká na [debug] v patičce a opisuje jeho stav; loader a debug.js o všem rozhodují samy. */
+  (function () {
+    var btn = document.querySelector("[data-debug-invite]"), main = document.getElementById("debugToggle");
+    if (!btn || !main) return;
+    var note = btn.parentNode.parentNode.querySelector(".debug-invite__note");
+    var touch = window.matchMedia("(hover: none)").matches;
+    function sync() {
+      var on = main.getAttribute("aria-pressed") === "true";
+      var loading = main.textContent.indexOf("\u2026") !== -1;
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+      btn.textContent = loading ? "[debug \u2026]" : on ? "[vypni debug]" : "[zapni debug]";
+      if (note) note.textContent = !on || loading ? "" : touch ? "// klepni na cokoli na stránce" : "// najeď myší na cokoli, Esc vypne";
+    }
+    btn.addEventListener("click", function () { main.click(); });
+    new MutationObserver(sync).observe(main, { attributes: true, attributeFilter: ["aria-pressed"], childList: true });
+    sync();
+  })();
+
   /* Galerie (foceni.html): pořadí fotek v HTML je sloupec po sloupci pro 3 sloupce (desktop, .col-start).
      Pod 768 px jsou sloupce dva a mají jiné rozložení (.col-start-m) → fotky se přeskládají podle data-m
      (1…n). Bez JS zůstává desktopové pořadí. Běží před GSAP kontrolou, ať to nezávisí na animacích. */
@@ -392,7 +411,7 @@
     });
   });
 
-  /* ---------------- Vlákna u tlačítka (.pill-btn[data-tendrils]: FAQ závěr, 404, portfolio, Odeslat) ----------------
+  /* ---------------- Vlákna u tlačítka ([data-tendrils]: FAQ závěr, 404, portfolio, Odeslat, zapni debug, životopis na O mně) ----------------
      Když se myš přiblíží, z tlačítka se k ní natáhnou tenká vlákna a po odjetí pružně cvaknou zpět.
      Plátno je jen v okolí tlačítka, leží pod ním a mimo animaci je schované (rAF neběží).
      Jen myš; vypnuto při omezeném pohybu a na slabém HW. */
@@ -402,12 +421,14 @@
     var COUNT = 6, REACH = 100, WIDTH = 1.5, WAVE = 11;
     var PAD = Math.ceil(REACH * 1.35 + 40);
 
-    Array.prototype.forEach.call(document.querySelectorAll(".pill-btn[data-tendrils]"), function (btn) {
+    Array.prototype.forEach.call(document.querySelectorAll("[data-tendrils]"), function (btn) {
       var wrap = document.createElement("span");
       var cv = document.createElement("canvas");
       var ctx = cv.getContext("2d");
       if (!ctx) return;
       wrap.className = "tendrils";
+      /* "outline" = textové tlačítko bez výplně: vlákna končí na obrysu, ten se ukáže jen po dobu natažení */
+      var outline = btn.getAttribute("data-tendrils") === "outline";
       cv.setAttribute("aria-hidden", "true");
       wrap.style.margin = window.getComputedStyle(btn).margin;   /* odsazení přebírá obal */
       btn.parentNode.insertBefore(wrap, btn);
@@ -486,7 +507,7 @@
         var x2 = a.x + dx * 0.7 + px * w2, y2 = a.y + dy * 0.7 + py * w2;
         /* Kořen vede až do osy tlačítka: mezi kolečkem a popiskem je pod obrysem prázdný klín,
            vlákno začínající na obrysu by v něm viselo ve vzduchu. */
-        var depth = H / 2 * Math.min(1, len / 16), base = (WIDTH * s.w + 0.6) / 2;
+        var depth = outline ? 0.5 : H / 2 * Math.min(1, len / 16), base = (WIDTH * s.w + 0.6) / 2;
         var rx = a.x - a.nx * depth, ry = a.y - a.ny * depth;
         var L = [[rx - a.ny * base, ry + a.nx * base]], R = [[rx + a.ny * base, ry - a.nx * base]], N = 24, n;
         for (n = 0; n <= N; n++) {
@@ -515,7 +536,7 @@
       }
 
       function stop() {
-        raf = 0; engaged = false; cv.style.display = "none";
+        raf = 0; engaged = false; cv.style.display = "none"; wrap.classList.remove("is-reaching");
         strands.forEach(function (s) { s.live = false; });
       }
 
@@ -562,6 +583,7 @@
           draw(s, a, t, i);
         });
 
+        wrap.classList.toggle("is-reaching", alive || engaged);
         if (alive || engaged) raf = window.requestAnimationFrame(frame);
         else { raf = 0; cv.style.display = "none"; }
       }

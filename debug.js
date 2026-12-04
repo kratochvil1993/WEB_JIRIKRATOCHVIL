@@ -207,7 +207,8 @@
   function onLeave() { mx = -1; }
   function onKey(e) { if (e.key === "Escape") disable(); }
   function onTap(e) {
-    if ((layer && layer.contains(e.target)) || (toggle && toggle.contains(e.target))) return;
+    if ((layer && layer.contains(e.target)) || (toggle && toggle.contains(e.target)) ||
+      (e.target.closest && e.target.closest("[data-debug-invite]"))) return;
     e.preventDefault();
     e.stopPropagation();
     picked = e.target;

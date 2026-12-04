@@ -2451,6 +2451,17 @@ html.is-home body.logo-lines #hero .cut-lines i{
 .footer-note{margin:.9rem 0 0;font-family:var(--mono);font-size:.72rem;color:rgba(255,255,255,.4);}
 #debugToggle{background:none;border:0;padding:0;margin:0;font:inherit;color:rgba(0,238,255,.62);text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer;transition:color .2s;}
 #debugToggle:hover,#debugToggle[aria-pressed=true]{color:var(--purple);}
+/* pozvánka k debugu v textu (web.html); bez JS nemá co zapnout */
+.debug-invite{position:relative;z-index:2;font-family:var(--mono);font-size:.9rem;line-height:1.6;color:rgba(255,255,255,.72);}
+.debug-invite p{margin:0;font:inherit;color:inherit;}
+.debug-invite__sh{color:var(--purple);margin-right:.35em;}
+.debug-invite button{background:none;border:0;margin:0;font:inherit;font-weight:700;white-space:nowrap;color:var(--purple);text-decoration:underline dotted;text-underline-offset:4px;cursor:pointer;}
+.debug-invite .tendrils.is-reaching>button{text-decoration-color:transparent;}
+.debug-invite button:hover,.debug-invite button:focus-visible{text-decoration-style:solid;}
+/* nápověda leží v mezeře nad kartami: nezabírá místo a po zapnutí nic neposkočí */
+.debug-invite .debug-invite__note{position:absolute;left:0;top:100%;margin:0;color:rgba(0,238,255,.62);}
+@media (max-width:575.98px){.debug-invite button{display:block;margin-left:-.8em;}.debug-invite .tendrils{display:flex;width:max-content;}}
+html:not(.js) .debug-invite{display:none;}
 
 /* ===== foceni.html: portrét, který jde zaostřit klikem (sekce "Proč to dělám", sticky vpravo) ===== */
 /* Pod fotkou je rozmazaná kopie (.vf-base), nahoře ostrá (.vf-sharp) odkrytá kruhovou maskou kolem --fx/--fy (%) s poloměrem --r (px).
@@ -2543,6 +2554,13 @@ html.dots-front #particle-canvas{z-index:1501;}
 .tendrils{position:relative;display:inline-flex;}
 .tendrils>canvas{position:absolute;display:none;pointer-events:none;z-index:0;}
 .tendrils>.pill-btn{z-index:1;}
+.tendrils>[data-tendrils=outline]{position:relative;z-index:1;}
+/* textové tlačítko/odkaz s vlákny: obrys kapsle je vidět jen po dobu natažení */
+[data-tendrils=outline]{display:inline-block;padding:.45em .8em;border-radius:999px;white-space:nowrap;box-shadow:inset 0 0 0 1px transparent;transition:box-shadow .25s,text-decoration-color .25s;}
+a[data-tendrils=outline]{margin:-.45em 0 -.45em -.8em;}   /* odsazení nesmí hnout s rozložením */
+.tendrils:has(>[data-tendrils=outline]){z-index:2;}
+.tendrils.is-reaching>[data-tendrils=outline]{box-shadow:inset 0 0 0 1px rgba(0,238,255,.75);text-decoration-color:transparent;}
+.sub-section:has([data-tendrils=outline]){overflow-x:clip;}   /* plátno vláken nesmí v úzkém okně přidat vodorovný scroll */
 .sub-cta:has(.tendrils){overflow-x:clip;}   /* v úzkém okně by plátno přidalo vodorovný scroll */
 
 /* Místa, kde kurzor říká popiskem, co se stane (page.js/script.js): systémový kurzor (ručička, křížek, ew-resize, textový)
