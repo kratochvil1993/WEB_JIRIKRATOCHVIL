@@ -392,7 +392,7 @@
     });
   });
 
-  /* ---------------- Vlákna u tlačítka (.pill-btn[data-tendrils]: FAQ závěr, 404) ----------------
+  /* ---------------- Vlákna u tlačítka (.pill-btn[data-tendrils]: FAQ závěr, 404, portfolio, Odeslat) ----------------
      Když se myš přiblíží, z tlačítka se k ní natáhnou tenká vlákna a po odjetí pružně cvaknou zpět.
      Plátno je jen v okolí tlačítka, leží pod ním a mimo animaci je schované (rAF neběží).
      Jen myš; vypnuto při omezeném pohybu a na slabém HW. */
@@ -416,6 +416,8 @@
       btn.style.margin = "0";
 
       var mouse = null, engaged = false, raf = 0, last = 0, root = 0, W = 0, H = 0;
+      var box = btn.closest(".contact-modal__panel");   /* tlačítko v modalu */
+      var pad = { l: PAD, t: PAD, r: PAD, b: PAD };
       var strands = [];
       for (var i = 0; i < COUNT; i++) {
         strands.push({
@@ -431,12 +433,18 @@
       function resize() {
         W = btn.offsetWidth; H = btn.offsetHeight;
         var dpr = Math.min(window.devicePixelRatio || 1, 2);
-        cv.style.left = cv.style.top = -PAD + "px";
-        cv.style.width = W + 2 * PAD + "px";
-        cv.style.height = H + 2 * PAD + "px";
-        cv.width = Math.round((W + 2 * PAD) * dpr);
-        cv.height = Math.round((H + 2 * PAD) * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, PAD * dpr, PAD * dpr);
+        if (box) {   /* plátno nesmí přesáhnout panel modalu, jinak by v něm přibyl posuvník */
+          var b = btn.getBoundingClientRect(), o = box.getBoundingClientRect();
+          var room = function (n) { return Math.max(0, Math.min(PAD, Math.floor(n) - 2)); };
+          pad = { l: room(b.left - o.left), t: room(b.top - o.top), r: room(o.right - b.right), b: room(o.bottom - b.bottom) };
+        }
+        cv.style.left = -pad.l + "px";
+        cv.style.top = -pad.t + "px";
+        cv.style.width = W + pad.l + pad.r + "px";
+        cv.style.height = H + pad.t + pad.b + "px";
+        cv.width = Math.round((W + pad.l + pad.r) * dpr);
+        cv.height = Math.round((H + pad.t + pad.b) * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, pad.l * dpr, pad.t * dpr);
       }
       function local() {
         var r = btn.getBoundingClientRect();
@@ -506,7 +514,13 @@
         ctx.fill();
       }
 
+      function stop() {
+        raf = 0; engaged = false; cv.style.display = "none";
+        strands.forEach(function (s) { s.live = false; });
+      }
+
       function frame(now) {
+        if (!btn.offsetWidth) { stop(); return; }   /* formulář odeslán nebo modal zavřený */
         var dt = Math.max(0, Math.min((now - last) / 1000, 0.032)), t = now / 1000;
         last = now;
         var p = mouse && local();
@@ -521,7 +535,7 @@
           root += (((want - root) % P + P * 1.5) % P - P / 2) * Math.min(1, dt * 12);
         }
 
-        ctx.clearRect(-PAD, -PAD, W + 2 * PAD, H + 2 * PAD);
+        ctx.clearRect(-pad.l, -pad.t, W + pad.l + pad.r, H + pad.t + pad.b);
         var alive = false;
         strands.forEach(function (s, i) {
           var offset = (i - (COUNT - 1) / 2) * Math.min(18, 80 / COUNT);
@@ -553,7 +567,7 @@
       }
 
       function wake() {
-        if (raf || !mouse) return;
+        if (raf || !mouse || btn.disabled || !btn.offsetWidth) return;
         var d = distanceTo(local());
         if (d <= 2 || d >= REACH) return;
         if (window.getComputedStyle(btn).opacity < 0.99) return;   /* tlačítko se ještě neodkrylo */
@@ -564,7 +578,12 @@
       }
 
       window.addEventListener("pointermove", function (e) {
-        var blocked = e.pointerType !== "mouse" || document.documentElement.classList.contains("modal-open");
+        var blocked = e.pointerType !== "mouse" || (!box && document.documentElement.classList.contains("modal-open"));
+        /* nad jiným ovládacím prvkem (odkaz, pole, souhlas) se vlákna pustí, ať nepřekážejí */
+        var other = e.target.closest && e.target.closest("a,button,input,textarea,select,label");
+        if (other && other !== btn) blocked = true;
+        /* v modalu jen s myší uvnitř panelu */
+        if (box && !box.contains(e.target)) blocked = true;
         mouse = blocked ? null : { x: e.clientX, y: e.clientY };
         wake();
       }, { passive: true });
