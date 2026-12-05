@@ -75,7 +75,7 @@
       "author": { "@id": "https://jirikratochvil.eu/#person" },
       "publisher": { "@id": "https://jirikratochvil.eu/#person" },
       "datePublished": "2026-11-10T21:00:00+01:00",
-      "dateModified": "2026-11-30T12:00:00+01:00",
+      "dateModified": "2026-12-05T15:35:00+01:00",
       "primaryImageOfPage": { "@id": "https://jirikratochvil.eu/o-mne#primaryimage" },
       "breadcrumb": { "@id": "https://jirikratochvil.eu/o-mne#breadcrumb" },
       "potentialAction": { "@type": "ReadAction", "target": ["https://jirikratochvil.eu/o-mne"] },
@@ -254,29 +254,80 @@
         <div class="uptime__row"><span class="uptime__k">káva</span><span class="uptime__v" data-coffee="2015-01-01" data-per-day="3">13 000 šálků <i>(odhad)</i></span></div>
         <div class="uptime__row"><span class="uptime__k">stav</span><span class="uptime__s" data-status><i class="status__dot"></i><span class="status__txt"></span></span></div>
       </div>
-      <ol class="steps">
-        <li class="step reveal">
-          <div>
-            <span class="step-when">2015 – 2016</span>
+      <div class="gg" id="gg">
+        <div class="gg__legend reveal"><button type="button" data-focus="weby" aria-pressed="false">[weby]</button><button type="button" data-focus="foto" aria-pressed="false">[foto]</button></div>
+        <div class="gg__body">
+          <svg class="gg__svg" aria-hidden="true"><path class="gg__path gg__path--weby" data-b="weby"/><path class="gg__path gg__path--foto" data-b="foto"/></svg>
+          <ol class="gg__list">
+        <li class="gg__row" data-b="weby">
+          <button type="button" class="gg__dot" tabindex="-1" aria-hidden="true"></button>
+          <div class="reveal">
+            <span class="gg__when">2015 – 2016 <i>weby</i></span>
             <h3>Programátor firemních aplikací</h3>
             <p>Externě jsem vyvíjel interní webové aplikace pro správu firemních procesů, projektů a zaměstnanců. PHP, framework Nette, SQL databáze a administrační rozhraní.</p>
+            <button type="button" class="gg__show" aria-expanded="false">[git show]</button>
+            <div class="gg__diff"><div><div class="gg__box">
+              <div class="gg__meta"><b>commit a3f2015</b> (weby)</div>
+              <div class="gg__meta">Date: 2015 – 2016</div>
+              <div class="gg__add">+ PHP</div><div class="gg__add">+ Nette</div><div class="gg__add">+ SQL databáze</div><div class="gg__add">+ administrační rozhraní</div>
+            </div></div></div>
           </div>
         </li>
-        <li class="step reveal">
-          <div>
-            <span class="step-when">2018 – 2022</span>
+        <li class="gg__row" data-b="foto">
+          <button type="button" class="gg__dot" tabindex="-1" aria-hidden="true"></button>
+          <div class="reveal">
+            <span class="gg__when">2017 <i>foto</i></span>
+            <h3>Začínám fotit portréty</h3>
+            <p>K webům přibývá druhá větev.</p>
+            <button type="button" class="gg__show" aria-expanded="false">[git show]</button>
+            <div class="gg__diff"><div><div class="gg__box">
+              <div class="gg__meta"><b>commit f070217</b> (foto)</div>
+              <div class="gg__meta">Date: 2017</div>
+              <div class="gg__add">+ portrétní fotografie</div>
+            </div></div></div>
+          </div>
+        </li>
+        <li class="gg__row" data-b="weby">
+          <button type="button" class="gg__dot" tabindex="-1" aria-hidden="true"></button>
+          <div class="reveal">
+            <span class="gg__when">2018 – 2022 <i>weby</i></span>
             <h3>Vývojář webů</h3>
-            <p>Responzivní šablony, úpravy a technická údržba webů, práce s redakčními systémy a základy SEO. HTML, CSS, JavaScript a Bootstrap.</p>
+            <p>Vyvíjel jsem responzivní weby a zajišťoval jejich další rozvoj a technickou údržbu. Součástí práce byly redakční systémy a základy SEO. HTML, CSS, JavaScript a Bootstrap.</p>
+            <button type="button" class="gg__show" aria-expanded="false">[git show]</button>
+            <div class="gg__diff"><div><div class="gg__box">
+              <div class="gg__meta"><b>commit 7be2018</b> (weby)</div>
+              <div class="gg__meta">Date: 2018 – 2022</div>
+              <div class="gg__add">+ HTML, CSS, JavaScript</div><div class="gg__add">+ Bootstrap</div><div class="gg__add">+ redakční systémy</div><div class="gg__add">+ základy SEO</div>
+            </div></div></div>
           </div>
         </li>
-        <li class="step reveal">
-          <div>
-            <span class="step-when">2023 – dnes</span>
+        <li class="gg__row" data-b="weby">
+          <button type="button" class="gg__dot" tabindex="-1" aria-hidden="true"></button>
+          <div class="reveal">
+            <span class="gg__when">2023 – dnes <i>weby</i></span>
             <h3>Web developer &amp; digital marketer</h3>
             <p>Externě pracuju na webech, e-shopech na Shoptetu, frontendu, technickém SEO a výkonu, Google Ads a UX. Vedle toho dělám vlastní projekty a portrétní fotografii.</p>
+            <button type="button" class="gg__show" aria-expanded="false">[git show]</button>
+            <div class="gg__diff"><div><div class="gg__box">
+              <div class="gg__meta"><b>commit d002023</b> (weby)</div>
+              <div class="gg__meta">Date: 2023 – dnes</div>
+              <div class="gg__add">+ e-shopy na Shoptetu</div><div class="gg__add">+ technické SEO a výkon</div><div class="gg__add">+ Google Ads</div><div class="gg__add">+ UX</div>
+            </div></div></div>
           </div>
         </li>
-      </ol>
+            <li class="gg__row gg__head">
+              <span class="gg__dot gg__dot--head" data-b="weby"></span>
+              <span class="gg__dot gg__dot--head" data-b="foto"></span>
+              <div class="reveal">
+                <span class="gg__when">dnes <i>HEAD</i></span>
+                <p>Obě větve běží dál vedle sebe.</p>
+                <button type="button" class="gg__merge">[git merge foto]</button>
+                <div class="gg__term" role="status"></div>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </div>
       <p class="reveal" style="margin-top:1.8rem"><a href="https://www.linkedin.com/in/ji%C5%99%C3%AD-kratochv%C3%ADl-a61a87208" target="_blank" rel="noopener" data-tendrils="outline">Celý životopis na LinkedInu &rarr;</a></p>
     </div>
   </section>

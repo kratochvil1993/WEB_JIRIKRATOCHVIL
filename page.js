@@ -1713,12 +1713,103 @@
         if (d < 0) { mo--; d += dim(now.getFullYear(), now.getMonth() - 1); }
         if (mo < 0) { y--; mo += 12; }
         var html = n(y) + " let <i>·</i> " + n(mo) + " měs <i>·</i> " + n(d) + " d";
-        if (!reduceMotion) html += ' <i>·</i> <span class="t">' + pad(now.getHours()) + ":" + pad(now.getMinutes()) + ":" + pad(now.getSeconds()) + "</span>";
+        if (!reduceMotion) html += ' <span class="clk"><i>·</i> <span class="t">' + pad(now.getHours()) + ":" + pad(now.getMinutes()) + ":" + pad(now.getSeconds()) + "</span></span>";
         el.innerHTML = html;
       });
     }
     render();
     if (!reduceMotion) setInterval(render, 1000);
+  })();
+
+  /* „Moje cesta“ jako git graf (#gg): linky větví se kreslí podle scrollu (jen přibývají), commit jde rozbalit,
+     [weby]/[foto] zvýrazní větev a [git merge foto] větve stáhne k sobě, ohlásí konflikt a pustí je zpátky.
+     Souřadnice se měří přes offsetTop (neovlivní je transformace .reveal); větev foto odbočuje pod úhlem 13°. */
+  (function () {
+    var gg = document.getElementById("gg");
+    if (!gg) return;
+    var body = gg.querySelector(".gg__body"), svg = gg.querySelector(".gg__svg");
+    var pW = gg.querySelector(".gg__path--weby"), pF = gg.querySelector(".gg__path--foto");
+    var rows = [].slice.call(gg.querySelectorAll(".gg__row")), head = gg.querySelector(".gg__head");
+    var fotoRow = gg.querySelector('.gg__row[data-b="foto"]');
+    var dots = [].slice.call(gg.querySelectorAll(".gg__dot"));
+    var XW = 44, XF = 14, RUN = (XW - XF) / Math.tan(13 * Math.PI / 180);
+    var merge = { p: 0 }, drawn = { h: reduceMotion ? 1e5 : 0 }, reach = drawn.h;
+
+    function y(row) { return row.offsetTop + 11; }
+    function paint() {
+      svg.style.clipPath = "inset(-20px -20px " + Math.max(body.offsetHeight - drawn.h, 0) + "px -20px)";
+      dots.forEach(function (d) { d.classList.toggle("on", drawn.h >= y(d.closest(".gg__row")) - 4); });
+    }
+    function layout() {
+      var xf = XF + (XW - XF) * merge.p;
+      body.style.setProperty("--xf", xf + "px");
+      var first = y(rows[0]), foto = y(fotoRow), end = y(head);
+      pW.setAttribute("d", "M" + XW + " " + first + "V" + end);
+      pF.setAttribute("d", "M" + XW + " " + Math.max(first + 16, foto - RUN) + "L" + xf + " " + foto + "V" + end);
+      paint();
+    }
+    function grow() {
+      if (reduceMotion) return;
+      var want = Math.min(window.innerHeight * 0.72 - body.getBoundingClientRect().top, body.offsetHeight);
+      if (want <= reach) return;
+      reach = want;
+      gsap.to(drawn, { h: reach, duration: 0.9, ease: "power2.out", overwrite: true, onUpdate: paint });
+    }
+    window.addEventListener("scroll", grow, { passive: true });
+    if (window.ResizeObserver) new ResizeObserver(function () { layout(); grow(); }).observe(body);
+    layout();
+    grow();
+
+    gg.addEventListener("click", function (e) {
+      var b = e.target.closest(".gg__show, button.gg__dot");
+      if (!b) return;
+      var row = b.closest(".gg__row"), open = row.classList.toggle("is-open"), show = row.querySelector(".gg__show");
+      show.setAttribute("aria-expanded", open);
+      row.querySelector("button.gg__dot").setAttribute("aria-expanded", open);
+      show.textContent = open ? "[zavřít]" : "[git show]";
+      setTimeout(function () { ScrollTrigger.refresh(); }, 450);
+    });
+
+    var legend = [].slice.call(gg.querySelectorAll(".gg__legend button")), pinned = "";
+    function focusBranch(b) { if (b) gg.setAttribute("data-show", b); else gg.removeAttribute("data-show"); }
+    legend.forEach(function (b) {
+      var name = b.getAttribute("data-focus");
+      b.addEventListener("mouseenter", function () { focusBranch(name); });
+      b.addEventListener("mouseleave", function () { focusBranch(pinned); });
+      b.addEventListener("click", function () {
+        pinned = pinned === name ? "" : name;
+        legend.forEach(function (x) { x.setAttribute("aria-pressed", x.getAttribute("data-focus") === pinned); });
+        focusBranch(pinned);
+      });
+    });
+
+    var btn = gg.querySelector(".gg__merge"), term = gg.querySelector(".gg__term"), tries = 0;
+    var runs = [
+      { cmd: "git merge foto", reach: 0.82, out: [["", "Auto-merging jiri.js"], ["err", "CONFLICT (content): obojí mě baví."], ["", "<<<<<<< weby"], ["", "======="], ["", ">>>>>>> foto"], ["ok", "Automatic merge failed. Nechávám obě větve."]] },
+      { cmd: "git merge foto --no-ff", reach: 0.9, out: [["", "Auto-merging jiri.js"], ["err", "CONFLICT (content): pořád mě baví obojí."], ["ok", "Automatic merge failed. Nechávám obě větve."]] },
+      { cmd: "git push --force", reach: 1, out: [["err", "remote: rejected (obě větve jsou chráněné)"], ["ok", "Tak jo, žijou si dál vedle sebe."]] }
+    ];
+    function line(cls, text) { var d = document.createElement("div"); d.className = cls; d.textContent = text; term.appendChild(d); }
+    function done() {
+      btn.disabled = false;
+      btn.textContent = "[" + runs[Math.min(tries, runs.length - 1)].cmd + "]";
+      ScrollTrigger.refresh();
+    }
+    btn.addEventListener("click", function () {
+      var r = runs[Math.min(tries, runs.length - 1)];
+      tries++;
+      btn.disabled = true;
+      term.textContent = "";
+      line("cmd", "$ " + r.cmd);
+      if (reduceMotion) { r.out.forEach(function (o) { line(o[0], o[1]); }); done(); return; }
+      var tl = gsap.timeline({ onComplete: done });
+      tl.to(merge, { p: r.reach, duration: 0.9, ease: "power3.in", onUpdate: layout }, 0.2)
+        .add(function () { body.classList.add("is-clash"); if (navigator.vibrate) navigator.vibrate(30); })
+        .to(body, { keyframes: { x: [0, -9, 8, -6, 5, -3, 0] }, duration: 0.45, ease: "none" })
+        .add(function () { body.classList.remove("is-clash"); })
+        .to(merge, { p: 0, duration: 1.1, ease: "elastic.out(1, .35)", onUpdate: layout });
+      r.out.forEach(function (o, i) { tl.add(function () { line(o[0], o[1]); }, 1.15 + i * 0.22); });
+    });
   })();
 
   /* Boční šikmé značky sekcí: aktivní = poslední sekce, jejíž vršek je nad 45 % výšky okna; vidět jen
