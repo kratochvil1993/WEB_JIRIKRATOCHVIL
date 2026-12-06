@@ -2561,11 +2561,11 @@ a[data-tendrils=outline]{margin:-.45em 0 -.45em -.8em;}   /* odsazení nesmí hn
 .gg button{font-family:var(--mono);background:none;border:0;padding:0;color:var(--purple);}
 .gg__legend button,.gg__show,.gg__merge{font-size:.82rem;opacity:.65;border-bottom:1px dotted currentColor !important;transition:opacity .25s;}
 .gg__legend button:hover,.gg__legend button[aria-pressed="true"],.gg__show:hover,.gg__show[aria-expanded="true"],.gg__merge:hover{opacity:1;}
-.gg__body{position:relative;--xf:14px;--xw:44px;}
+.gg__body{position:relative;--xf:14px;--xw:44px;--foto:rgba(255,255,255,.85);--foto-rgb:255,255,255;}
 .gg__svg{position:absolute;left:0;top:0;width:60px;height:100%;overflow:visible;pointer-events:none;}
 .gg__path{fill:none;stroke-width:2;stroke-linejoin:round;transition:opacity .3s;}
 .gg__path--weby{stroke:var(--purple);}
-.gg__path--foto{stroke:#fff;}
+.gg__path--foto{stroke:var(--foto);}
 .gg__list{list-style:none;margin:0;padding:0;}
 .gg__row{position:relative;padding:0 0 2.1rem 76px;}
 .gg__row h3{font-size:1.15rem;margin:.15rem 0 .35rem;color:#fff;}
@@ -2574,13 +2574,13 @@ a[data-tendrils=outline]{margin:-.45em 0 -.45em -.8em;}   /* odsazení nesmí hn
 .gg__when i{font-style:normal;color:rgba(255,255,255,.4);margin-left:.5rem;}
 .gg .gg__dot{position:absolute;top:2px;left:calc(var(--xw) - 9px);width:18px;height:18px;border-radius:50%;border:2px solid var(--purple);background:#0c1d24;transition:scale .45s cubic-bezier(.34,1.8,.5,1),background .25s,box-shadow .25s,opacity .3s;z-index:1;}
 .gg .gg__dot::before{content:"";position:absolute;inset:-12px;}
-.gg__row[data-b="foto"] .gg__dot,.gg .gg__dot--head[data-b="foto"]{left:calc(var(--xf) - 9px);border-color:#fff;}
+.gg__row[data-b="foto"] .gg__dot,.gg .gg__dot--head[data-b="foto"]{left:calc(var(--xf) - 9px);border-color:var(--foto);}
 html.js .gg .gg__dot{scale:0;}
 html.js .gg .gg__dot.on{scale:1;}
 .gg .gg__dot:hover,.gg .gg__dot[aria-expanded="true"]{background:var(--purple);box-shadow:0 0 14px rgba(0,238,255,.7);}
-.gg .gg__row[data-b="foto"] .gg__dot:hover,.gg .gg__row[data-b="foto"] .gg__dot[aria-expanded="true"]{background:#fff;box-shadow:0 0 14px rgba(255,255,255,.7);}
+.gg .gg__row[data-b="foto"] .gg__dot:hover,.gg .gg__row[data-b="foto"] .gg__dot[aria-expanded="true"]{background:linear-gradient(var(--foto),var(--foto)) #0c1d24;box-shadow:0 0 14px rgba(var(--foto-rgb),.6);}
 .gg .gg__dot--head{background:var(--purple);}
-.gg .gg__dot--head[data-b="foto"]{background:#fff;}
+.gg .gg__dot--head[data-b="foto"]{background:linear-gradient(var(--foto),var(--foto)) #0c1d24;}
 .gg__diff{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s ease;}
 .gg__diff > div{overflow:hidden;min-height:0;visibility:hidden;transition:visibility .4s;}
 .gg__row.is-open .gg__diff{grid-template-rows:1fr;}
