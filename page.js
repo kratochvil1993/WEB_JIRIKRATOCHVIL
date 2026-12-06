@@ -2237,6 +2237,35 @@
       { cap: "hotovo, pochlub se", f: "f/1.8", s: "1/250", iso: "ISO 100", ev: 0, blur: 0 }
     ];
     var vfLastFlash = -1;
+    /* Vrstvy hledáčku podle kroku (data-s = 0..5 na hledáčku, vzhled řeší CSS .vfx): 2 slunce na zlatou hodinu, 3 čítač snímků,
+       4 kontaktní arch (vyřazené se ztlumí, tři dostanou hvězdu), 5 formáty předání a srdíčka, která se po pár vteřinách zvedají.
+       Čísla jsou ukázková. Bez JS / s omezeným pohybem zůstává v HTML hotový stav (krok 5). */
+    var vfMode = vf.querySelector(".vf-mode"), vfTxt = vf.querySelector(".vfx-txt");
+    var vfModes = ["portrét", "domluva", "místo", "focení", "výběr", "předáno"], vfLikes = [12, 31, 48, 64];
+    var vfLayerN = -1, vfShots = { v: 0 }, vfShotTw = null, vfLikeCall = null;
+    var vfSay = function (t) { vfTxt.textContent = t; vfTxt.classList.remove("pop"); void vfTxt.offsetWidth; vfTxt.classList.add("pop"); };
+    var vfLikeLoop = function (i) {
+      vfLikeCall = gsap.delayedCall(3, function () {
+        var r = vf.getBoundingClientRect();
+        if (r.bottom > 0 && r.top < window.innerHeight && !document.hidden) vfSay("♥ " + vfLikes[++i]);
+        if (i < vfLikes.length - 1) vfLikeLoop(i);
+      });
+    };
+    var vfLayers = function (n) {
+      if (!vfTxt || n === vfLayerN) return;
+      vfLayerN = n;
+      if (vfShotTw) { vfShotTw.kill(); vfShotTw = null; }
+      if (vfLikeCall) { vfLikeCall.kill(); vfLikeCall = null; }
+      vf.setAttribute("data-s", n);
+      if (vfMode) vfMode.textContent = vfModes[n];
+      if (n === 2) vfSay("18:40");
+      else if (n === 3) {
+        vfSay("0 snímků"); vfShots.v = 0;
+        vfShotTw = gsap.to(vfShots, { v: 127, duration: 1.5, delay: 0.3, ease: "power2.out", onUpdate: function () { vfTxt.textContent = Math.round(vfShots.v) + " snímků"; } });
+      }
+      else if (n === 4) vfSay("★ 3 z 127");
+      else if (n === 5) { vfSay("♥ " + vfLikes[0]); vfLikeLoop(0); }
+    };
     var vfCur = -1, vfBtn = null, vfHint = null, vfActed = false;
     var vfMouse = window.matchMedia("(hover:hover) and (pointer:fine)").matches;
     var vfHintSync = function () { /* nápověda: "klepni" dokud uživatel nezačal ovládat sám, na 5/5 vždy "znovu" */
@@ -2257,6 +2286,7 @@
         else gsap.to(vfFocus, { x: 0, y: 0, duration: 0.4, ease: "power2.out", overwrite: "auto" });
       }
       vfCount.textContent = (i + 1) + "/" + vfSteps.length;
+      vfLayers(i + 1);
       vfCap.textContent = d.cap; vfF.textContent = d.f; vfS.textContent = d.s; vfISO.textContent = d.iso;
       gsap.fromTo([vfCount, vfCap, vfF, vfS, vfISO], { opacity: 0.2 }, { opacity: 1, duration: 0.45, ease: "power1.out" });
       gsap.to(vf, { "--ev": d.ev, "--blur": d.blur, duration: 0.8, ease: "power2.inOut", overwrite: "auto" }); /* fotka se zaostřuje a dostává správnou expozici */
@@ -2269,9 +2299,10 @@
     };
     /* počáteční stav: nic nevyfoceno, expozice "hledá" */
     vfCount.textContent = "0/" + vfSteps.length; vfCap.textContent = "připraveno";
+    vfLayers(0);
     vfF.textContent = "f/2.8"; vfS.textContent = "1/125"; vfISO.textContent = "ISO 200";
     gsap.set(vf, { "--ev": -1.4, "--blur": 12 }); /* na začátku rozostřená a podexponovaná fotka */
-    var vfSeq = stepsWithWindow(vf, vfSteps.length, 1.0, vfShow);
+    var vfSeq = stepsWithWindow(vf, vfSteps.length, 2.2, vfShow); /* pod 1200 px časovaně: 2,2 s na krok, ať stihne slunce, čítač i vyřazení v arch */
     /* Spoušť (všude): sekvence doběhne sama (pod 1200 px časovaně, nad ním podle scrollu), pak ji klepnutí na
        spoušť posouvá po snímcích; po 5/5 je z ní "znovu" a vrátí hledáček na začátek. Ruční zásah (spoušť / tah)
        přebírá řízení: vfSeq.cancel() vypne i krokování scrollem, ať ho scroll nepřebije. */

@@ -2782,6 +2782,41 @@ html:not(.js) .gg__body{background:linear-gradient(var(--purple),var(--purple)) 
 @media (max-width:1199.98px){.cm-foot{padding:.55rem .95rem .7rem;}}
 @media (prefers-reduced-motion:reduce){.cm *,.cm *::before,.cm *::after{transition:none !important;animation:none !important;}}
 
+/* Hledáček u postupu: vrstvy podle kroku (data-s = 0..5 píše JS podle počítadla n/5). Bez JS = hotový stav (kroky 5). */
+.vfx .vfx-top,.vfx .vfx-sheet,.vfx .vfx-fmt{position:absolute;z-index:2;pointer-events:none;}
+.vfx-top{top:1.05rem;left:50%;transform:translateX(-50%);display:flex;align-items:center;max-width:46%;padding:.14rem .6rem;border-radius:999px;background:rgba(6,12,18,.55);color:#fff;font-size:.62rem;line-height:1.2;white-space:nowrap;text-shadow:none;transition:opacity .4s ease;}
+.vfx[data-s="0"] .vfx-top,.vfx[data-s="1"] .vfx-top{opacity:0;}
+.vfx-txt{display:inline-block;}
+.vfx-txt.pop{animation:vfxPop .5s ease;}
+@keyframes vfxPop{0%{opacity:.2;transform:translateY(3px);}100%{opacity:1;transform:none;}}
+/* krok 2: slunce sjede po oblouku na zlatou hodinu */
+.vfx-sun{position:relative;flex:none;width:0;height:16px;opacity:0;transition:width .4s ease,opacity .4s ease,margin .4s ease;}
+.vfx[data-s="2"] .vfx-sun{width:42px;opacity:1;margin-right:.45rem;}
+.vfx-arc{position:absolute;left:0;top:0;width:42px;height:16px;}
+.vfx-dot{position:absolute;left:0;top:0;width:7px;height:7px;border-radius:50%;background:var(--purple);box-shadow:0 0 8px rgba(var(--purple-rgb),.9);offset-path:path("M1 15Q21 -9 41 15");offset-rotate:0deg;offset-distance:0%;transition:offset-distance 1.4s cubic-bezier(.4,0,.2,1) .2s;}
+.vfx[data-s="2"] .vfx-dot{offset-distance:90%;}
+/* krok 4: kontaktní arch, většina se vyřadí, tři zůstanou */
+.vfx-sheet{left:1.3rem;right:1.3rem;bottom:1.05rem;display:grid;grid-template-columns:repeat(8,1fr);gap:3px;visibility:hidden;}
+.vfx[data-s="4"] .vfx-sheet{visibility:visible;}
+.vfx-t{position:relative;display:block;opacity:0;}
+.vfx-t img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:2px;outline:1px solid rgba(255,255,255,.3);outline-offset:-1px;}
+.vfx[data-s="4"] .vfx-t{animation:vfxOut 2.2s ease both;animation-delay:calc(var(--i) * .05s);}
+.vfx[data-s="4"] .vfx-t.keep{animation-name:vfxIn;}
+@keyframes vfxIn{0%{opacity:0;transform:translateY(4px);}18%,100%{opacity:1;transform:none;}}
+@keyframes vfxOut{0%{opacity:0;transform:translateY(4px);}18%,55%{opacity:1;transform:none;}100%{opacity:.22;transform:none;filter:grayscale(1);}}
+.vfx-t.keep::after{content:"★";position:absolute;right:2px;top:0;font-size:.55rem;line-height:1.2;color:var(--purple);opacity:0;}
+.vfx[data-s="4"] .vfx-t.keep::after{animation:vfxStar 2.2s ease both;animation-delay:calc(var(--i) * .05s);}
+@keyframes vfxStar{0%,55%{opacity:0;transform:scale(.4);}75%,100%{opacity:1;transform:none;}}
+.vfx[data-s="4"] .vfx-t.keep img{animation:vfxKeep 2.2s ease both;animation-delay:calc(var(--i) * .05s);}
+@keyframes vfxKeep{0%,55%{outline-color:rgba(255,255,255,.3);box-shadow:none;}100%{outline:2px solid var(--purple);box-shadow:0 0 8px rgba(var(--purple-rgb),.7);}}
+/* krok 5: formáty předání */
+.vfx-fmt{left:1.3rem;right:1.3rem;bottom:1.05rem;display:flex;justify-content:center;gap:.35rem;transition:opacity .45s ease .2s;}
+.vfx-fmt span{padding:0 .55rem;border:1px solid rgba(var(--purple-rgb),.55);border-radius:999px;background:rgba(6,12,18,.55);color:#fff;font-size:.58rem;line-height:1.2rem;text-shadow:none;}
+.vfx[data-s]:not([data-s="5"]) .vfx-fmt{opacity:0;transition-delay:0s;}
+.vfx .vf-meter,.vfx .vf-bottom{transition:opacity .35s ease;}
+.vfx[data-s="4"] :is(.vf-meter,.vf-bottom),.vfx[data-s="5"] :is(.vf-meter,.vf-bottom),.vfx:not([data-s]) :is(.vf-meter,.vf-bottom){opacity:0;}
+@media (prefers-reduced-motion:reduce){.vfx *{animation:none !important;transition:none !important;}}
+
 /* Místa, kde kurzor říká popiskem, co se stane (page.js/script.js): systémový kurzor (ručička, křížek, ew-resize, textový)
    by se s kroužkem zdvojil, tak se schová. Až na konci souboru, aby přebil dřívější pravidla těchto prvků; kontaktní okno
    (<dialog>) má svůj systémový kurzor, kroužek je pod ním skrytý, proto tam textová pole vracejí text. */
