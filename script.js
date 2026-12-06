@@ -1123,6 +1123,7 @@
   ["mousemove", "wheel", "keydown", "touchstart", "scroll", "pointerdown", "resize"].forEach(function (ev) {
     window.addEventListener(ev, bgPoke, { passive: true });
   });
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) bgPoke(); }); /* návrat na panel = zase tu jsem */
   setInterval(function () {
     if (!idleSleep && performance.now() - bgAct > 5000 && !document.documentElement.classList.contains("nav-open")) {
       idleSleep = true;
