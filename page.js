@@ -730,15 +730,40 @@
       b: { x: "-11vw", xDur: 27, y: "-12vh", yDur: 19 },
       glow: { opacity: 0.85, dur: 11 }        /* celé pozadí se velmi pomalu "nadechuje" */
     };
+    var bgTweens = [];
     var float = function (sel, c) {
-      gsap.to(sel, { x: c.x, duration: c.xDur, ease: "sine.inOut", yoyo: true, repeat: -1 });
-      gsap.to(sel, { y: c.y, duration: c.yDur, ease: "sine.inOut", yoyo: true, repeat: -1 });
+      bgTweens.push(gsap.to(sel, { x: c.x, duration: c.xDur, ease: "sine.inOut", yoyo: true, repeat: -1 }));
+      bgTweens.push(gsap.to(sel, { y: c.y, duration: c.yDur, ease: "sine.inOut", yoyo: true, repeat: -1 }));
     };
     if (!isMobile) { /* na mobilu se bloby nehýbou (skvrna putující přes malý displej působí jako flek) */
       float("#bg-blob-a", drift.a);
       float("#bg-blob-b", drift.b);
     }
-    gsap.to("#bg-gradient", { opacity: drift.glow.opacity, duration: drift.glow.dur, ease: "sine.inOut", yoyo: true, repeat: -1 });
+    bgTweens.push(gsap.to("#bg-gradient", { opacity: drift.glow.opacity, duration: drift.glow.dur, ease: "sine.inOut", yoyo: true, repeat: -1 }));
+    /* Šetření GPU/baterie: bloby i gradient jsou obří vrstvy s blur(70–90px), takže každá změna
+       = přepočet rozmazání celé vrstvy v každém snímku, i když na stránce nikdo nic nedělá.
+       Po ~5 s bez vstupu (myš, scroll, klávesa, dotyk, resize) se jejich čas plynule zpomalí na nulu
+       a `html.is-idle` zastaví blikání; při dalším vstupu se vše hned rozjede.
+       Zrcadleno v script.js (tam navíc usíná smyčka teček) — držet stejné. */
+    var idleSleep = false, bgAct = performance.now();
+    var bgTs = function (to, d) { gsap.to(bgTweens, { timeScale: to, duration: d, ease: "power1.out", overwrite: "auto" }); };
+    var bgPoke = function () {
+      bgAct = performance.now();
+      if (!idleSleep) return;
+      idleSleep = false;
+      document.documentElement.classList.remove("is-idle");
+      bgTs(1, 0.8);
+    };
+    ["mousemove", "wheel", "keydown", "touchstart", "scroll", "pointerdown", "resize"].forEach(function (ev) {
+      window.addEventListener(ev, bgPoke, { passive: true });
+    });
+    setInterval(function () {
+      if (!idleSleep && performance.now() - bgAct > 5000 && !document.documentElement.classList.contains("nav-open")) {
+        idleSleep = true;
+        document.documentElement.classList.add("is-idle");
+        bgTs(0, 2.5);
+      }
+    }, 1000);
   }
 
 

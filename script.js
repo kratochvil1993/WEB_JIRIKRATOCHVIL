@@ -1092,14 +1092,44 @@
   });
 
   /* slow ambient float of blobs (paused if reduced motion) */
+  var bgTweens = [];
   if (!reduceMotion) {
     /* na mobilu se bloby nehýbou: skvrna putující přes malý displej působila jako reflektor (dýchání níž zůstává) */
     if (!isMobile) {
-      gsap.to("#bg-blob-a", { x: 80, y: 60, duration: 14, ease: "sine.inOut", yoyo: true, repeat: -1 });
-      gsap.to("#bg-blob-b", { x: -60, y: -80, duration: 17, ease: "sine.inOut", yoyo: true, repeat: -1 });
+      bgTweens.push(gsap.to("#bg-blob-a", { x: 80, y: 60, duration: 14, ease: "sine.inOut", yoyo: true, repeat: -1 }));
+      bgTweens.push(gsap.to("#bg-blob-b", { x: -60, y: -80, duration: 17, ease: "sine.inOut", yoyo: true, repeat: -1 }));
     }
-    gsap.to("#bg-gradient", { opacity: 0.85, duration: 6, ease: "sine.inOut", yoyo: true, repeat: -1 });
+    bgTweens.push(gsap.to("#bg-gradient", { opacity: 0.85, duration: 6, ease: "sine.inOut", yoyo: true, repeat: -1 }));
   }
+  /* Šetření GPU/baterie: bloby i gradient jsou obří vrstvy s blur(70–90px), takže každá změna
+     jejich polohy/průhlednosti = přepočet rozmazání celé vrstvy v KAŽDÉM snímku, i když na stránce
+     nikdo nic nedělá. Totéž platí pro canvas s tečkami a blikající kurzor/scroll cue: i jediný
+     z nich stačí, aby se pozadí překreslovalo 60× za sekundu (změřeno: teprve vypnutí všeho
+     dohromady srazí klidovou zátěž). Po ~5 s bez vstupu (myš, scroll, klávesa, dotyk, resize)
+     se proto čas blobů plynule zpomalí na nulu, smyčka teček usne (jen 1× za sekundu zkontroluje,
+     jestli nemá začít logo z teček) a `html.is-idle` zastaví bliknutí. Při dalším vstupu se vše
+     hned rozjede. Zrcadleno v page.js (bez teček) — držet stejné. */
+  var idleSleep = false, sleepTimer = null;
+  var bgAct = performance.now();
+  var bgTs = function (to, d) { if (bgTweens.length) gsap.to(bgTweens, { timeScale: to, duration: d, ease: "power1.out", overwrite: "auto" }); };
+  var bgPoke = function () {
+    bgAct = performance.now();
+    if (!idleSleep) return;
+    idleSleep = false;
+    document.documentElement.classList.remove("is-idle");
+    bgTs(1, 0.8);
+    if (sleepTimer) { clearTimeout(sleepTimer); sleepTimer = null; requestAnimationFrame(drawParticles); }
+  };
+  ["mousemove", "wheel", "keydown", "touchstart", "scroll", "pointerdown", "resize"].forEach(function (ev) {
+    window.addEventListener(ev, bgPoke, { passive: true });
+  });
+  setInterval(function () {
+    if (!idleSleep && performance.now() - bgAct > 5000 && !document.documentElement.classList.contains("nav-open")) {
+      idleSleep = true;
+      document.documentElement.classList.add("is-idle");
+      bgTs(0, 2.5);
+    }
+  }, 1000);
 
   /* ---------------- Particle canvas ---------------- */
   var canvas = document.getElementById("particle-canvas");
@@ -1405,6 +1435,14 @@
   }
 
   function drawParticles() {
+    if (idleSleep) {
+      /* usnuto: jen zkontrolovat, jestli už nemá naskočit logo z teček (probudí se i vstupem, viz bgPoke) */
+      if (logoEnabled) logoStep(performance.now());
+      if (!logoDots.busy && !logoDots.on) {
+        sleepTimer = setTimeout(function () { sleepTimer = null; requestAnimationFrame(drawParticles); }, 1000);
+        return;
+      }
+    }
     ctx.clearRect(0, 0, W, H);
     var now = performance.now();
     if (logoEnabled) logoStep(now);

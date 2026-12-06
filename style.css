@@ -2832,6 +2832,11 @@ html:not(.js) .gg__body{background:linear-gradient(var(--purple),var(--purple)) 
 .vfx[data-s="4"] :is(.vf-meter,.vf-bottom),.vfx[data-s="5"] :is(.vf-meter,.vf-bottom),.vfx:not([data-s]) :is(.vf-meter,.vf-bottom){opacity:0;}
 @media (prefers-reduced-motion:reduce){.vfx *{animation:none !important;transition:none !important;}}
 
+/* Klidový režim (page.js/script.js přidají html.is-idle po ~5 s bez vstupu): zastaví věčné bliknutí a scroll cue,
+   jinak by se pozadí s blur vrstvami překreslovalo 60× za sekundu kvůli pár pixelům. Kurzor zůstane svítit. */
+html.is-idle .scroll-cue span{animation-play-state:paused;}
+html.is-idle #hero .caret,html.is-idle .code-caret{animation:none;opacity:1;}
+
 /* Místa, kde kurzor říká popiskem, co se stane (page.js/script.js): systémový kurzor (ručička, křížek, ew-resize, textový)
    by se s kroužkem zdvojil, tak se schová. Až na konci souboru, aby přebil dřívější pravidla těchto prvků; kontaktní okno
    (<dialog>) má svůj systémový kurzor, kroužek je pod ním skrytý, proto tam textová pole vracejí text. */
