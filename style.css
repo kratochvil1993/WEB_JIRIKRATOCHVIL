@@ -1848,6 +1848,11 @@ footer::after{
 
 /* Široká AI karta (web.html): vlevo text, vpravo schéma rozdělení práce (page.js ho jednou odkryje) */
 .sub-grid .card-split{display:grid;gap:1.8rem 2.6rem;align-items:center;padding:1.8rem 1.6rem;}
+/* Bez náklonu (viz page.js) = žádná vlastní 3D vrstva. S will-change/preserve-3d Safari (iOS) po změně výšky
+   karty (chat se obalí do pevné výšky, přibydou tlačítka) nechal vrstvu kratší a uříznul spodní hranu. */
+.sub-grid .card-wide{transform-style:flat;will-change:auto;}
+/* Široká AI karta: bez záře za kurzorem (přes velké okno s chatem působila jako reflektor) a bez kroužku kurzoru (page.js) */
+.feature-card.card-wide::before{display:none;}
 @media (min-width:992px){.sub-grid .card-split{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);padding:2rem 2.2rem;}}
 .ai-flow{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.75rem;position:relative;}
 .ai-flow::before{ /* svislá spojnice za kroky */
@@ -2096,6 +2101,9 @@ html.modal-open{overflow:hidden;}
   .sub-split > .steps{margin-top:.6rem;}
   .sub-split > .code-win--aside,.sub-split > .viewfinder{grid-column:2;grid-row:1 / span 8;align-self:start;position:sticky;top:7rem;max-width:24rem;margin-top:0;}
 }
+/* 1200–1399 px: kontejner má jen 1116 px, takže při 820 px textu zbylo oknu ≈ 264 px (nudle). Okno dostane stejných 24 rem jako
+   na širokém displeji a text si vezme zbytek (≈ 700 px, řádky jsou i tak čitelně krátké). */
+@media (min-width:1200px) and (max-width:1399.98px){.sub-split{grid-template-columns:minmax(0,1fr) 24rem;}}
 /* marketing.html: "hledané dotazy" (zbytečné se škrtají); okno kampaně u postupu je .cm níže */
 .code-win .q-mark{color:var(--purple);font-weight:700;}
 .code-win .q-no .q-term{text-decoration:line-through;color:rgba(255,255,255,.4);}
@@ -2581,7 +2589,14 @@ html.js .gg .gg__dot.on{scale:1;}
 .gg__box{margin-top:.7rem;padding:.7rem 1rem;border-radius:12px;background:rgba(4,14,20,.7);border:1px solid rgba(0,238,255,.18);width:fit-content;max-width:100%;}
 .gg__meta{color:rgba(255,255,255,.45);} .gg__meta b{color:#fff;font-weight:600;}
 .gg__add{color:#5ee6a0;}
-.gg__merge{margin-top:.2rem;} .gg__merge:disabled{opacity:.4;}
+.gg__merge:disabled{opacity:.4;}
+/* výzva pod HEAD: stejný vzor jako „$ … [zapni debug]“ na web.html (mono řádek, tučné tečkované tlačítko s vlákny) */
+.gg .gg__ask{margin:.9rem 0 0;font-family:var(--mono);font-size:.9rem;line-height:1.6;color:rgba(255,255,255,.72);}
+.gg__sh{color:var(--purple);margin-right:.35em;}
+.gg .gg__ask .gg__merge{margin:0;font-size:inherit;font-weight:700;opacity:1;white-space:nowrap;border-bottom:0 !important;text-decoration:underline dotted;text-underline-offset:4px;cursor:pointer;}
+.gg__ask .gg__merge:hover,.gg__ask .gg__merge:focus-visible{text-decoration-style:solid;}
+@media (max-width:575.98px){.gg__ask .gg__merge{display:block;}}
+html:not(.js) .gg__ask{display:none;}
 .gg__term{margin-top:.8rem;font-size:.78rem;}
 .gg__term:not(:empty){min-height:11.5em;}
 .gg__term > div{color:rgba(255,255,255,.65);animation:ggIn .25s both;overflow-wrap:anywhere;}

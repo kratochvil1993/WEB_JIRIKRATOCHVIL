@@ -770,7 +770,7 @@
         if (h.indexOf("tel:") === 0) return "label|zavolat";
         return a.matches(curSkip) ? "hover" : (a.target === "_blank" ? "ext" : "link");
       }
-      return t.closest("button, select, label, .feature-card, .pin-graphic-cards") ? "hover" : "";
+      return t.closest("button, select, label, .feature-card:not(.card-wide), .pin-graphic-cards") ? "hover" : "";
     };
     var setKind = function (k) {
       if (k === curKind) return;

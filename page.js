@@ -687,7 +687,7 @@
         if (h.indexOf("tel:") === 0) return "label|zavolat";
         return a.matches(curSkip) ? "hover" : (a.target === "_blank" ? "ext" : "link");
       }
-      return t.closest("button, select, label, .feature-card, .pin-graphic-cards") ? "hover" : "";
+      return t.closest("button, select, label, .feature-card:not(.card-wide), .pin-graphic-cards") ? "hover" : "";
     };
     var setKind = function (k) {
       if (k === curKind) return;
@@ -1511,7 +1511,7 @@
       var steps = fl.querySelectorAll(".ai-flow__step");
       var tl = gsap.timeline({ scrollTrigger: { trigger: fl, start: "top 85%", once: true } });
       tl.to(fl, { "--flow": 1, duration: 1.2, ease: "power2.inOut" }, 0)
-        .fromTo(steps, { opacity: 0, x: 26 }, { opacity: 1, x: 0, duration: 0.6, ease: "power3.out", stagger: 0.28 }, 0.1);
+        .fromTo(steps, { opacity: 0, x: 26 }, { opacity: 1, x: 0, duration: 0.6, ease: "power3.out", stagger: 0.28, clearProps: "transform" }, 0.1); /* transform pryč: nezůstane vrstva navíc (Safari jinak nepřekreslil spodní hranu karty) */
     });
   }
 
@@ -2513,7 +2513,12 @@
         gsap.to(batch, {
           opacity: 1, y: 0, duration: 0.9, ease: "power2.out",
           stagger: Math.min(0.09, 0.5 / Math.max(batch.length, 1)), /* celé odkrytí max ~0,5 s, i když se při skoku v okně sejde spousta prvků */
-          overwrite: "auto" /* ne true: zabilo by i tweeny kroků/karet na stejných prvcích */
+          overwrite: "auto", /* ne true: zabilo by i tweeny kroků/karet na stejných prvcích */
+          onComplete: function () {
+            /* Široká karta nemá náklon, tak jí po odkrytí zmizí inline transform (translate 0,0). Jinak zůstane
+               samostatná vrstva a Safari (iOS) jí po změně výšky nepřekreslil spodní hranu, až při další animaci uvnitř. */
+            batch.forEach(function (el) { if (el.classList.contains("card-wide")) gsap.set(el, { clearProps: "transform" }); });
+          }
         });
       }
     });
