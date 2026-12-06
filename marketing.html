@@ -404,15 +404,33 @@
           </div>
         </li>
       </ol>
-      <aside class="code-win code-win--aside todo-log reveal" aria-hidden="true">
-        <div class="code-win__bar"><i></i><i></i><i></i><span class="code-win__name">kampaň</span></div>
-        <div class="code-win__body">
-          <div class="git-cmd"><span class="tok-comment">// stav kampaně</span></div>
-          <div class="todo-item is-done">cíl: objednávky</div>
-          <div class="todo-item is-done">měření zapnuto</div>
-          <div class="todo-item is-done">kampaně připraveny</div>
-          <div class="todo-item is-done">zbytečné dotazy pryč</div>
-          <div class="todo-item is-done">přehled bez omáčky<span class="code-caret"></span></div>
+      <aside class="code-win code-win--aside cm g1 g2 g3 g4 g5 reveal" id="cm" aria-hidden="true">
+        <div class="code-win__bar"><i></i><i></i><i></i><span class="code-win__name">kampaň · ukázka</span><span class="cm-chip">[týden 4]</span></div>
+        <div class="cm-view">
+          <div class="cm-top"><span>cena za objednávku</span><b class="cm-now">teď 83 Kč</b></div>
+          <div class="cm-chart">
+            <svg viewBox="0 0 240 64" focusable="false">
+              <path class="seg seg-a" pathLength="1" d="M8 7L24 11L40 9.5L56 15L72 14L88 19.5L104 18.5L128 25.7"/>
+              <path class="seg seg-b" pathLength="1" d="M128 25.7L138 27.5L146 31.5L156 33.5"/>
+              <path class="seg seg-t1" pathLength="1" d="M156 33.5L165 32.8L174 34.8"/>
+              <path class="seg seg-t2" pathLength="1" d="M174 34.8L183 35.6L192 36.2"/>
+              <path class="seg seg-t3" pathLength="1" d="M192 36.2L201 35.9L210 37.2"/>
+              <path class="seg seg-t4" pathLength="1" d="M210 37.2L219 37.6L228 38.2"/>
+            </svg>
+            <i class="cm-gl"></i>
+            <span class="cm-types"><span class="on">objednávky</span><span>poptávky</span><span>hovory</span></span>
+            <i class="cm-dot"></i>
+          </div>
+          <div class="cm-cap">// rozpočet</div>
+          <div class="cm-rows">
+            <div class="cm-row" style="--s4:.67;--s5:.42"><span class="cm-n">Vyhledávání</span><span class="cm-bar"><i></i></span><span class="cm-val"><b class="v4">40 %</b><b class="v5">25 %</b></span></div>
+            <div class="cm-row" style="--s4:.58;--s5:.92"><span class="cm-n">Shopping</span><span class="cm-bar"><i></i></span><span class="cm-val"><b class="v4">35 %</b><b class="v5">55 %</b></span></div>
+            <div class="cm-row" style="--s4:.42;--s5:.33"><span class="cm-n">Remarketing</span><span class="cm-bar"><i></i></span><span class="cm-val"><b class="v4">25 %</b><b class="v5">20 %</b></span></div>
+          </div>
+        </div>
+        <div class="cm-foot">
+          <div class="cm-log"><span class="tok-fn">přehled:</span> pod cílem ✓</div>
+          <div class="cm-chips"><span><b>✓</b> konverze</span><span><b>✓</b> souhlasy</span></div>
         </div>
       </aside>
     </div>

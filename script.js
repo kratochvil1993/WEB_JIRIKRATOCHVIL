@@ -757,8 +757,6 @@
       if (t.closest("#hcut, .sub-hero-graphic[data-graphic='cards']")) return "label|‹ táhni ›";
       var q = t.closest(".code-win.is-ready .q-line");
       if (q) return "label|" + (q.classList.contains("q-no") ? "vrátit" : "vyřadit");
-      var td = t.closest(".todo-log.is-tap .todo-item");
-      if (td) return "label|" + (td.classList.contains("is-done") ? "vrátit" : "hotovo");
       var f = t.closest("input, textarea");
       if (f) return /^(checkbox|radio|submit|button|hidden|file)$/i.test(f.type) ? "hover" : "text";
       var sm = t.closest("summary");

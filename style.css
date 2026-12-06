@@ -2095,16 +2095,8 @@ html.modal-open{overflow:hidden;}
   .sub-split > p:not(.eyebrow){margin-bottom:0;} /* v mřížce se okraje nesčítají jako v toku, jinak by mezery mezi odstavci narostly */
   .sub-split > .steps{margin-top:.6rem;}
   .sub-split > .code-win--aside,.sub-split > .viewfinder{grid-column:2;grid-row:1 / span 8;align-self:start;position:sticky;top:7rem;max-width:24rem;margin-top:0;}
-  /* okno začíná až u běžného textu (4. řádek mřížky = první odstavec pod perexem), ne u nadpisu ani u perexu */
-  .sub-split > .code-win--at-text{grid-row:4 / span 3;margin-top:1.45rem;} /* horní hrana na výšce verzálek prvního řádku */
 }
-/* git log u postupu: commity naskakují s kroky (page.js), tečky se spojují svislou čárou */
-.git-log{font-size:.7rem;}
-.git-cmd{color:rgba(255,255,255,.55);margin-bottom:.35rem;}
-.git-commit{position:relative;white-space:pre;padding-left:1.3rem;color:rgba(255,255,255,.78);}
-.git-commit::before{content:"";position:absolute;left:.22rem;top:.62em;width:.5rem;height:.5rem;border-radius:50%;background:var(--purple);box-shadow:0 0 8px rgba(var(--purple-rgb),.6);}
-.git-commit:not(:last-of-type)::after{content:"";position:absolute;left:calc(.22rem + .25rem - 1px);top:calc(.62em + .5rem);bottom:calc(-.62em);width:2px;background:rgba(var(--purple-rgb),.3);}
-/* marketing.html: "hledané dotazy" (zbytečné se škrtají) a checklist kampaně u postupu (page.js odškrtává kroky) */
+/* marketing.html: "hledané dotazy" (zbytečné se škrtají); okno kampaně u postupu je .cm níže */
 .code-win .q-mark{color:var(--purple);font-weight:700;}
 .code-win .q-no .q-term{text-decoration:line-through;color:rgba(255,255,255,.4);}
 .code-win .q-no .q-mark{color:rgba(255,255,255,.4);}
@@ -2123,18 +2115,6 @@ html.modal-open{overflow:hidden;}
 .q-meter-bar i{display:block;height:100%;width:100%;transform-origin:0 50%;background:var(--purple);box-shadow:0 0 8px rgba(var(--purple-rgb),.6);}
 .q-meter-txt{font-size:.66rem;color:rgba(255,255,255,.55);transition:color .3s ease;}
 .is-solved .q-meter-txt{color:var(--purple);font-weight:700;}
-.todo-log{font-size:.7rem;}
-.todo-item{position:relative;white-space:pre;padding-left:1.5rem;color:rgba(255,255,255,.4);transition:color .3s;}
-.todo-item::before{content:"";position:absolute;left:.05rem;top:calc((1.75em - .8rem) / 2);width:.8rem;height:.8rem;border-radius:3px;border:1px solid rgba(255,255,255,.3);transition:background .25s,border-color .25s,box-shadow .25s;}
-.todo-item::after{content:"✓";position:absolute;left:.05rem;top:calc((1.75em - .8rem) / 2);width:.8rem;height:.8rem;display:flex;align-items:center;justify-content:center;font-size:.6rem;font-weight:800;line-height:1;color:#04141a;opacity:0;transform:scale(.4);transition:opacity .2s,transform .26s cubic-bezier(.34,1.56,.64,1);}
-.todo-item.is-done{color:rgba(255,255,255,.88);}
-.todo-item.is-done::before{background:var(--purple);border-color:var(--purple);box-shadow:0 0 8px rgba(var(--purple-rgb),.55);}
-.todo-item.is-done::after{opacity:1;transform:none;}
-/* klikací checklist (page.js, jen s JS a pohybem): celý řádek je cíl, tap = odškrtnout / vrátit */
-.todo-log.is-tap .todo-item{padding-top:.1em;padding-bottom:.1em;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none;}
-.todo-log.is-tap .todo-item::before,.todo-log.is-tap .todo-item::after{top:calc((1.95em - .8rem) / 2);}
-.todo-log.is-tap .todo-item:hover{color:rgba(255,255,255,.7);}
-.todo-log.is-tap .todo-item.is-done:hover{color:#fff;}
 /* foceni.html: hledáček u postupu s fotkou pod HUDem (page.js: počítadlo snímků, popisek, expozice, záblesk
    a zaostřování fotky podle kroků; --ev = expozice, --blur = rozostření v px, obě animuje page.js) */
 .viewfinder{
@@ -2618,12 +2598,196 @@ html.js .gg .gg__dot.on{scale:1;}
 html:not(.js) .gg__legend,html:not(.js) .gg__show,html:not(.js) .gg__merge,html:not(.js) .gg__term,html:not(.js) .gg__diff{display:none;}
 html:not(.js) .gg__body{background:linear-gradient(var(--purple),var(--purple)) 43px 11px/2px calc(100% - 70px) no-repeat;}
 
+/* ===== web.html „Jak to probíhá“: stavěný web u kroků a stavy kroků (page.js, #sb) ===== */
+/* bez JS (a dokud skript nepřepne stav) má okno třídy g1–g5 = hotový web, ukázka není prázdná */
+.sb{font-size:.7rem;line-height:1.5;}
+.sb .code-win__bar{gap:.4rem;}
+.sb-url{margin-left:.5rem;flex:1;min-width:0;display:flex;align-items:center;gap:.35rem;padding:.1rem .65rem;border-radius:999px;background:rgba(255,255,255,.05);font-size:.64rem;color:rgba(255,255,255,.5);white-space:nowrap;}
+.sb-url span{overflow:hidden;text-overflow:ellipsis;}
+.sb-lock{flex:none;width:.5rem;height:.6rem;fill:currentColor;stroke:currentColor;opacity:0;transition:opacity .4s ease;}
+.sb-chip{flex:none;font-size:.64rem;color:rgba(var(--purple-rgb),.85);white-space:nowrap;}
+.sb-view{position:relative;height:15rem;margin:.8rem .9rem 0;border:1px solid rgba(255,255,255,.1);border-radius:8px;overflow:hidden;background:rgba(255,255,255,.02);transition:box-shadow .7s ease,border-color .7s ease;}
+.sb.g4 .sb-view{border-color:rgba(var(--purple-rgb),.5);box-shadow:0 0 22px rgba(var(--purple-rgb),.2);}
+.sb.g4 .sb-lock{opacity:1;color:var(--purple);}
+.sb.g4 .sb-url{color:rgba(255,255,255,.8);}
+
+/* web samotný: ve stavu 2 kostra a barvy, ve 3 obsah, v 5 úprava podle zákazníků */
+.sb-site{position:absolute;inset:.6rem;display:flex;flex-direction:column;gap:.5rem;opacity:0;transition:opacity .5s ease;}
+.sb.g2 .sb-site{opacity:1;}
+.sb-site :is(.sb-logo,.sb-nav i,.sb-t,.sb-p,.sb-btn,.sb-img,.sb-card,.sb-card u,.sb-card i,.sb-new){
+  display:block;box-sizing:border-box;border:1px dashed rgba(255,255,255,.34);border-radius:4px;background:transparent;
+  transition:background .7s ease,border-color .7s ease,opacity .5s ease,transform .6s cubic-bezier(.3,1.3,.5,1),width .6s ease;}
+.sb-head{display:flex;align-items:center;gap:.7rem;height:1.4rem;flex:none;}
+.sb-logo{width:1.1rem;height:1.1rem;}
+.sb-nav{display:flex;gap:.45rem;flex:1;}
+.sb-nav i{width:1.7rem;height:.4rem;border-radius:2px;}
+.sb-cart{position:relative;width:1.1rem;height:1.1rem;border:1.5px solid rgba(255,255,255,.7);border-radius:3px 3px 6px 6px;opacity:0;transform:scale(.4);transition:opacity .4s ease,transform .5s cubic-bezier(.3,1.6,.5,1);}
+.sb-cart em{position:absolute;right:-.45rem;top:-.45rem;min-width:.8rem;height:.8rem;border-radius:999px;background:var(--purple);color:#04121a;font-size:.55rem;font-style:normal;font-weight:700;line-height:.8rem;text-align:center;}
+.sb.g3 .sb-cart{opacity:1;transform:scale(1);transition-delay:.9s;}
+.sb-hero{display:grid;grid-template-columns:1.15fr 1fr;gap:.6rem;height:4.9rem;flex:none;}
+.sb-tx{display:flex;flex-direction:column;justify-content:center;gap:.4rem;}
+.sb-t{height:.65rem;width:92%;}
+.sb-t--s{width:64%;}
+.sb-p{height:.4rem;width:48%;}
+.sb-btn{width:3.3rem;height:1.1rem;border-radius:999px;margin-top:.15rem;}
+.sb-img{border-radius:6px;}
+.sb-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;height:4.2rem;flex:none;}
+.sb-site div.sb-card{position:relative;display:flex;flex-direction:column;gap:.28rem;padding:.3rem;}
+.sb-card u{flex:1;border-radius:3px;}
+.sb-card i{height:.32rem;width:85%;border-radius:2px;}
+.sb-card i.sb-s{width:55%;}
+.sb-card em{position:absolute;right:.4rem;top:.4rem;padding:0 .35rem;border-radius:999px;background:rgba(4,18,26,.85);border:1px solid rgba(var(--purple-rgb),.5);color:#fff;font-size:.52rem;font-style:normal;line-height:1.15rem;opacity:0;transform:translateY(-4px);transition:opacity .4s ease,transform .4s ease;}
+.sb.g3 .sb-card em{opacity:1;transform:none;}
+.sb.g3 .sb-card:nth-child(1) em{transition-delay:.5s;}.sb.g3 .sb-card:nth-child(2) em{transition-delay:.65s;}.sb.g3 .sb-card:nth-child(3) em{transition-delay:.8s;}
+.sb-new{height:1.3rem;display:flex;align-items:center;justify-content:center;font-size:.58rem;color:var(--purple);opacity:0;transform:translateY(10px);border-color:rgba(var(--purple-rgb),.55) !important;}
+
+/* barvy po kostře (stav 2, s prodlevou) */
+.sb.g2 :is(.sb-logo,.sb-btn){transition-delay:1.5s;}
+.sb.g2 .sb-logo{background:var(--purple);border-color:var(--purple);}
+.sb.g2 .sb-btn{background:var(--purple);border-color:var(--purple);}
+.sb.g2 .sb-img{transition-delay:1.7s;background:linear-gradient(135deg,rgba(var(--purple-rgb),.5),rgba(var(--purple-rgb),.08));border-color:rgba(var(--purple-rgb),.35);}
+.sb.g2 .sb-card u{transition-delay:1.9s;background:linear-gradient(135deg,rgba(var(--purple-rgb),.28),rgba(var(--purple-rgb),.05));border-color:rgba(var(--purple-rgb),.25);}
+.sb.g2 :is(.sb-nav i,.sb-t,.sb-p,.sb-card i){transition-delay:1.6s;background:rgba(255,255,255,.2);border-color:transparent;}
+.sb.g2 .sb-card{border-color:rgba(255,255,255,.14);}
+/* obsah (stav 3): text se rozběhne do plné šířky, fotka dostane světlo */
+.sb.g3 .sb-t{width:100%;background:rgba(255,255,255,.7);}
+.sb.g3 .sb-t--s{width:78%;}
+.sb.g3 .sb-p{width:70%;background:rgba(255,255,255,.35);}
+.sb.g3 .sb-nav i{background:rgba(255,255,255,.55);}
+.sb.g3 .sb-card i{background:rgba(255,255,255,.45);}
+.sb.g3 .sb-img{background:radial-gradient(60% 55% at 70% 30%,rgba(255,255,255,.35),transparent 70%),linear-gradient(135deg,rgba(var(--purple-rgb),.6),rgba(var(--purple-rgb),.1));}
+.sb.g3 .sb-card u{background:radial-gradient(60% 55% at 65% 30%,rgba(255,255,255,.28),transparent 70%),linear-gradient(135deg,rgba(var(--purple-rgb),.4),rgba(var(--purple-rgb),.06));}
+.sb.g3 :is(.sb-t,.sb-p){transition-delay:.15s;}
+.sb.g3 .sb-btn{box-shadow:0 0 14px rgba(var(--purple-rgb),.5);}
+
+/* poznámky u zadání (stav 1), pak odletí do kostry */
+.sb-notes span{position:absolute;padding:.3rem .6rem;border:1px solid rgba(var(--purple-rgb),.45);background:rgba(var(--purple-rgb),.1);color:#fff;font-size:.66rem;white-space:nowrap;opacity:0;transform:translateY(10px) rotate(var(--r));transition:opacity .45s ease,transform .6s cubic-bezier(.3,1.3,.5,1);}
+.sb-notes span:nth-child(1){left:7%;top:12%;--r:-4deg;--tx:3.6rem;--ty:-.4rem;}
+.sb-notes span:nth-child(2){left:38%;top:42%;--r:3deg;--tx:-6.2rem;--ty:-.2rem;}
+.sb-notes span:nth-child(3){left:9%;top:70%;--r:-2deg;--tx:1.6rem;--ty:-4rem;}
+.sb.g1 .sb-notes span{opacity:1;transform:rotate(var(--r));}
+.sb.g1 .sb-notes span:nth-child(2){transition-delay:.18s;}.sb.g1 .sb-notes span:nth-child(3){transition-delay:.36s;}
+.sb.g2 .sb-notes span{opacity:0;transform:translate(var(--tx),var(--ty)) scale(.35);transition-delay:0s;}
+
+/* kód přes dolní část při vývoji */
+.sb-code{position:absolute;left:0;right:0;bottom:0;padding:.5rem .8rem;background:rgba(6,14,20,.94);border-top:1px solid rgba(var(--purple-rgb),.35);color:rgba(255,255,255,.75);font-size:.62rem;line-height:1.6;transform:translateY(101%);transition:transform .5s cubic-bezier(.3,1,.5,1);}
+.sb-code div{opacity:0;transition:opacity .3s ease;}
+.sb.g3:not(.g4) .sb-code{transform:none;transition-delay:.2s;}
+.sb.g3:not(.g4) .sb-code div{opacity:1;}
+.sb.g3:not(.g4) .sb-code div:nth-child(1){transition-delay:.5s;}.sb.g3:not(.g4) .sb-code div:nth-child(2){transition-delay:.9s;}.sb.g3:not(.g4) .sb-code div:nth-child(3){transition-delay:1.4s;}
+
+/* po spuštění: kliky ukážou, co lidi zajímá, karta se přesune a přibyde novinka */
+.sb-card::after{content:"";position:absolute;inset:-35%;border-radius:50%;background:radial-gradient(circle,rgba(var(--purple-rgb),.7),transparent 62%);opacity:0;pointer-events:none;}
+.sb.g5 .sb-card:nth-child(3)::after{animation:sbHeat 1.5s ease forwards;}
+@keyframes sbHeat{0%{opacity:0;}35%{opacity:1;}100%{opacity:0;}}
+.sb.g5 .sb-card:nth-child(1){transform:translateX(calc(200% + 1rem));transition-delay:1s;}
+.sb.g5 .sb-card:nth-child(3){transform:translateX(calc(-200% - 1rem));transition-delay:1s;}
+.sb.g5 .sb-new{opacity:1;transform:none;transition-delay:1.6s;}
+
+/* patička okna */
+.sb-foot{padding:.65rem .95rem .8rem;}
+.sb-commit{white-space:pre;overflow:hidden;text-overflow:ellipsis;min-height:1.1rem;color:rgba(255,255,255,.78);font-size:.66rem;}
+.sb-chips{display:flex;gap:.45rem;margin-top:.4rem;}
+.sb-chips span{padding:0 .6rem;border:1px solid rgba(var(--purple-rgb),.4);border-radius:999px;color:rgba(255,255,255,.85);font-size:.62rem;line-height:1.35rem;opacity:0;transform:translateY(5px);transition:opacity .4s ease,transform .4s ease;}
+.sb-chips b{color:var(--purple);}
+.sb.g4 .sb-chips span{opacity:1;transform:none;}
+.sb.g4 .sb-chips span:nth-child(2){transition-delay:.2s;}.sb.g4 .sb-chips span:nth-child(3){transition-delay:.4s;}
+.sb{touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;}
+/* mobil a tablet: okno je pod seznamem kroků, tak ať je nižší a vejde se celé na obrazovku */
+@media (max-width:1199.98px){
+  .sb-view{height:12.8rem;}
+  .sb-hero{height:4rem;}
+  .sb-cards{height:3.5rem;}
+  .sb-site{gap:.42rem;}
+  .sb-foot{padding:.55rem .95rem .7rem;}
+}
+@media (prefers-reduced-motion:reduce){.sb *,.sb *::before,.sb *::after{transition:none !important;animation:none !important;}}
+
+/* stavy u kroků: [ ] čeká, [běží] právě čtu, [hotovo ✓] projeté; poslední krok nikdy nedoběhne */
+.st-tag{display:inline-block;min-width:8em;margin-left:.8rem;vertical-align:.12em;font-family:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;font-size:.68rem;font-weight:400;letter-spacing:0;white-space:nowrap;color:rgba(255,255,255,.22);transition:color .35s ease;}
+.st-tag.is-run{color:var(--purple);}
+.st-tag.is-run::before{content:"";display:inline-block;width:.38rem;height:.38rem;margin-right:.4rem;border-radius:50%;background:var(--purple);vertical-align:.08em;box-shadow:0 0 8px rgba(var(--purple-rgb),.7);animation:stPulse 1.6s ease-in-out infinite;}
+.st-tag.is-done{color:rgba(255,255,255,.5);}
+@keyframes stPulse{50%{opacity:.35;}}
+/* smyčka v okně: po spuštění přibývají drobné úpravy, verze se zvyšuje */
+.sb.is-tick .sb-btn{animation:sbTick .9s ease;}
+.sb.is-tick .sb-chip{animation:sbChip .9s ease;}
+@keyframes sbTick{40%{box-shadow:0 0 20px rgba(var(--purple-rgb),.95);transform:scale(1.12);}}
+@keyframes sbChip{30%{color:#fff;text-shadow:0 0 8px rgba(var(--purple-rgb),.9);}}
+@media (prefers-reduced-motion:reduce){.st-tag,.st-tag::before,.sb.is-tick .sb-btn,.sb.is-tick .sb-chip{transition:none !important;animation:none !important;}}
+
+/* Marketing „Jak to probíhá“ = kampaň, která se staví (aside#cm.cm): cíl -> měření -> kampaně -> ladění -> přehled, pak týdenní úpravy.
+   Stav = cumulativní třídy g1..g5 (+ t1..t4 pro týdenní smyčku) na okně, vše ostatní jsou CSS přechody. HTML má g1..g5 = hotový stav.
+   Okno je v pravém sloupci jen 264 px široké (1200-1366 px), proto rem a procenta. */
+.cm{font-size:.7rem;line-height:1.5;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;}
+.cm-chip{margin-left:auto;flex:none;font-size:.64rem;color:rgba(var(--purple-rgb),.85);white-space:nowrap;}
+.cm-view{position:relative;margin:.8rem .9rem 0;padding:.65rem .75rem .75rem;border:1px solid rgba(255,255,255,.1);border-radius:8px;background:rgba(255,255,255,.02);transition:border-color .7s ease,box-shadow .7s ease;}
+.cm.g5 .cm-view{border-color:rgba(var(--purple-rgb),.5);box-shadow:0 0 22px rgba(var(--purple-rgb),.2);}
+.cm-top{display:flex;justify-content:space-between;gap:.5rem;font-size:.62rem;color:rgba(255,255,255,.5);white-space:nowrap;}
+.cm-now{font-weight:600;color:var(--purple);}
+.cm-chart{position:relative;margin-top:.45rem;}
+.cm-chart svg{display:block;width:100%;height:auto;overflow:visible;}
+.cm-chart::before,.cm-chart::after{content:"";position:absolute;background:rgba(255,255,255,.2);opacity:0;transition:opacity .5s ease;}
+.cm-chart::before{left:0;right:0;bottom:0;height:1px;}
+.cm-chart::after{left:0;top:0;bottom:0;width:1px;}
+.cm.g2 .cm-chart::before,.cm.g2 .cm-chart::after{opacity:1;}
+.cm .seg{fill:none;stroke:var(--purple);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 2;stroke-dashoffset:1;transition:stroke-dashoffset 1.3s cubic-bezier(.4,0,.2,1);filter:drop-shadow(0 0 3px rgba(var(--purple-rgb),.6));}
+.cm.g4 .seg-a{stroke-dashoffset:0;transition-delay:.3s;}
+.cm.g5 .seg-b,.cm.t1 .seg-t1,.cm.t2 .seg-t2,.cm.t3 .seg-t3,.cm.t4 .seg-t4{stroke-dashoffset:0;transition-duration:.9s;transition-delay:0s;}
+/* cílová čára (90 Kč) = 30/64 výšky grafu */
+.cm-gl{position:absolute;left:0;right:0;top:46.875%;border-top:1px dashed rgba(var(--purple-rgb),.65);transform:scaleX(0);transform-origin:0 50%;transition:transform .8s cubic-bezier(.4,0,.2,1);}
+.cm.g1 .cm-gl{transform:none;}
+.cm-types{position:absolute;left:0;right:0;top:0;display:flex;justify-content:center;gap:.35rem;opacity:0;transform:translateY(4px);transition:opacity .4s ease,transform .4s ease;}
+.cm.g1:not(.g2) .cm-types{opacity:1;transform:none;transition-delay:.25s;}
+.cm-types span{padding:0 .42rem;border:1px solid rgba(255,255,255,.2);border-radius:999px;font-size:.55rem;line-height:1.15rem;color:rgba(255,255,255,.55);white-space:nowrap;}
+.cm-types .on{border-color:rgba(var(--purple-rgb),.7);color:#fff;background:rgba(var(--purple-rgb),.14);}
+/* bod na konci křivky: x/240, y/64 */
+.cm-dot{position:absolute;left:53.33%;top:40.16%;width:.55rem;height:.55rem;margin:-.275rem 0 0 -.275rem;border-radius:50%;background:var(--purple);box-shadow:0 0 10px rgba(var(--purple-rgb),.8);opacity:0;transform:scale(.3);transition:left .9s cubic-bezier(.4,0,.2,1),top .9s cubic-bezier(.4,0,.2,1),opacity .4s ease,transform .4s ease;}
+.cm.g4 .cm-dot{opacity:1;transform:none;transition-delay:1.3s;}
+.cm.g5 .cm-dot{left:65%;top:52.34%;transition-delay:.25s;}
+.cm.t1 .cm-dot{left:72.5%;top:54.38%;transition-delay:0s;}
+.cm.t2 .cm-dot{left:80%;top:56.56%;}
+.cm.t3 .cm-dot{left:87.5%;top:58.13%;}
+.cm.t4 .cm-dot{left:95%;top:59.69%;}
+/* kampaně: rozpočet mezi nimi, po prvním vyhodnocení přesunutý na to, co funguje */
+.cm-cap{margin-top:.65rem;font-size:.6rem;color:rgba(255,255,255,.4);opacity:0;transition:opacity .4s ease;}
+.cm.g3 .cm-cap{opacity:1;}
+.cm-row{display:grid;grid-template-columns:4.6rem 1fr 2.2rem;align-items:center;gap:.5rem;height:1.35rem;font-size:.62rem;color:rgba(255,255,255,.45);opacity:0;transform:translateY(5px);transition:opacity .4s ease,transform .4s ease,color .4s ease;}
+.cm.g3 .cm-row{opacity:1;transform:none;}
+.cm.g3 .cm-row:nth-child(2){transition-delay:.15s;}.cm.g3 .cm-row:nth-child(3){transition-delay:.3s;}
+.cm.g4 .cm-row{color:rgba(255,255,255,.82);}
+.cm.g5 .cm-row:nth-child(2){color:#fff;}
+.cm-bar{height:.4rem;border-radius:99px;border:1px solid rgba(255,255,255,.18);overflow:hidden;}
+.cm-bar i{display:block;height:100%;width:100%;transform:scaleX(0);transform-origin:0 50%;background:rgba(var(--purple-rgb),.5);transition:transform .9s cubic-bezier(.4,0,.2,1),background .6s ease,box-shadow .6s ease;}
+.cm.g4 .cm-bar i{transform:scaleX(var(--s4));transition-delay:.4s;}
+.cm.g5 .cm-bar i{transform:scaleX(var(--s5));transition-delay:.7s;}
+.cm.g5 .cm-row:nth-child(2) .cm-bar i{background:var(--purple);box-shadow:0 0 10px rgba(var(--purple-rgb),.7);}
+.cm-val{position:relative;height:1em;}
+.cm-val b{position:absolute;right:0;top:50%;transform:translateY(-50%);font-weight:400;white-space:nowrap;opacity:0;transition:opacity .35s ease;}
+.cm.g4 .cm-val .v4{opacity:1;transition-delay:.8s;}
+.cm.g5 .cm-val .v4{opacity:0;transition-delay:.4s;}
+.cm.g5 .cm-val .v5{opacity:1;transition-delay:1.1s;}
+/* patička */
+.cm-foot{padding:.65rem .95rem .8rem;}
+.cm-log{white-space:pre;overflow:hidden;text-overflow:ellipsis;min-height:1.1rem;color:rgba(255,255,255,.78);font-size:.66rem;}
+.cm-chips{display:flex;gap:.45rem;margin-top:.4rem;}
+.cm-chips span{padding:0 .6rem;border:1px solid rgba(var(--purple-rgb),.4);border-radius:999px;color:rgba(255,255,255,.85);font-size:.62rem;line-height:1.35rem;opacity:0;transform:translateY(5px);transition:opacity .4s ease,transform .4s ease;}
+.cm-chips b{color:var(--purple);}
+.cm.g2 .cm-chips span{opacity:1;transform:none;}
+.cm.g2 .cm-chips span:nth-child(2){transition-delay:.2s;}
+/* smyčka: každý týden drobná úprava, křivka klesá o kousek níž */
+.cm.is-tick .cm-dot{animation:cmTick .9s ease;}
+.cm.is-tick .cm-chip,.cm.is-tick .cm-now{animation:sbChip .9s ease;}
+@keyframes cmTick{40%{transform:scale(1.8);box-shadow:0 0 22px rgba(var(--purple-rgb),1);}}
+@media (max-width:1199.98px){.cm-foot{padding:.55rem .95rem .7rem;}}
+@media (prefers-reduced-motion:reduce){.cm *,.cm *::before,.cm *::after{transition:none !important;animation:none !important;}}
+
 /* Místa, kde kurzor říká popiskem, co se stane (page.js/script.js): systémový kurzor (ručička, křížek, ew-resize, textový)
    by se s kroužkem zdvojil, tak se schová. Až na konci souboru, aby přebil dřívější pravidla těchto prvků; kontaktní okno
    (<dialog>) má svůj systémový kurzor, kroužek je pod ním skrytý, proto tam textová pole vracejí text. */
 @media (hover:hover) and (pointer:fine){
   .gg button,.gg button:not(:disabled),
-  .code-win.is-ready .q-line,.todo-log.is-tap .todo-item,.viewfinder,.vf-shutter,.focus-demo,.chat-btn,.faq summary,
+  .code-win.is-ready .q-line,.viewfinder,.vf-shutter,.focus-demo,.chat-btn,.faq summary,
   #hcut,.hcut__grip,.sub-hero-graphic[data-graphic="cards"],.photo-gallery figure{cursor:none;}
   input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]):not([type=hidden]),textarea{cursor:none;}
   .contact-modal input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]):not([type=hidden]),.contact-modal textarea{cursor:text;}

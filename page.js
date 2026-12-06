@@ -674,8 +674,6 @@
       if (t.closest("#hcut, .sub-hero-graphic[data-graphic='cards']")) return "label|‹ táhni ›";
       var q = t.closest(".code-win.is-ready .q-line");
       if (q) return "label|" + (q.classList.contains("q-no") ? "vrátit" : "vyřadit");
-      var td = t.closest(".todo-log.is-tap .todo-item");
-      if (td) return "label|" + (td.classList.contains("is-done") ? "vrátit" : "hotovo");
       var f = t.closest("input, textarea");
       if (f) return /^(checkbox|radio|submit|button|hidden|file)$/i.test(f.type) ? "hover" : "text";
       var sm = t.closest("summary");
@@ -1966,7 +1964,7 @@
     });
   }
 
-  /* ---------------- Okna u postupu: git log (web), checklist (marketing), hledáček (fotografie) ----------------
+  /* ---------------- Okna u postupu: stavěný web (web), kampaň (marketing), hledáček (fotografie) ----------------
      Na širokém displeji (>=1200 px) je okno sticky vedle kroků, takže se posouvá po jednotlivých krocích
      (#postup-1..N, scroll dojede ke kroku -> show(i)). Pod 1200 px je ale okno až POD seznamem kroků: než
      k němu scroll dojede, všechny kroky by už byly projeté a animace hotová. Tam ji proto spouští samotné
@@ -1994,48 +1992,216 @@
     return { cancel: function () { calls.forEach(function (c) { c.kill(); }); now = n; } };
   }
 
-  /* Git log (web.html): commit naskočí s krokem. Bez animací jsou všechny vidět hned. */
-  if (!reduceMotion) {
-    var gitLog = document.querySelector(".git-log");
-    var gitCommits = gsap.utils.toArray(".git-log .git-commit");
-    if (gitLog && gitCommits.length) {
-      gsap.set(gitCommits, { opacity: 0, x: -12 });
-      stepsWithWindow(gitLog, gitCommits.length, 0.3, function (i) {
-        gsap.to(gitCommits[i], { opacity: 1, x: 0, duration: 0.35, ease: "power2.out" });
+  /* Čtecí linka a štítky u kroků (web i marketing): n = poslední krok, jehož začátek je nad linkou na 72 % výšky okna.
+     Štítky [ ] čeká / [běží] / [hotovo ✓] se vkládají do nadpisů kroků jen jednou (druhé volání nic nedělá),
+     poslední krok nikdy nedoběhne ([běží dál]). Platí na všech šířkách, řídí je jen scroll, aria-hidden. */
+  var stepEls = null, stepTagEls = null, stepTagN = -2;
+  function stepList() {
+    return stepEls || (stepEls = [1, 2, 3, 4, 5].map(function (i) { return document.getElementById("postup-" + i); }));
+  }
+  function readStep() {
+    var n = 0;
+    stepList().forEach(function (s, i) { if (s && s.getBoundingClientRect().top < window.innerHeight * 0.72) n = i + 1; });
+    return n;
+  }
+  function stepTags() {
+    if (stepTagEls) return;
+    stepTagEls = stepList().map(function (s) {
+      var h = s && s.querySelector("h3");
+      if (!h) return null;
+      var t = document.createElement("span");
+      t.className = "st-tag";
+      t.setAttribute("aria-hidden", "true");
+      h.appendChild(t);
+      return t;
+    });
+    function sync() {
+      var n = readStep();
+      if (n === stepTagN) return;
+      stepTagN = n;
+      stepTagEls.forEach(function (t, i) {
+        if (!t) return;
+        var run = i + 1 === n, done = i + 1 < n;
+        t.className = "st-tag" + (run ? " is-run" : done ? " is-done" : "");
+        t.textContent = run ? (i === 4 ? "[běží dál]" : "[běží]") : done ? "[hotovo ✓]" : "[ ]";
       });
     }
+    window.addEventListener("scroll", sync, { passive: true });
+    window.addEventListener("resize", sync);
+    sync();
   }
 
-  /* Checklist kampaně (marketing.html): políčko se odškrtne s krokem. V HTML jsou všechny .is-done
-     (bez JS / reduced-motion vidět hotovo); tady se sundají a vrací po krocích. */
-  if (!reduceMotion) {
-    var todoLog = document.querySelector(".todo-log");
-    var todoItems = gsap.utils.toArray(".todo-log .todo-item");
-    if (todoLog && todoItems.length) {
-      todoItems.forEach(function (it) { it.classList.remove("is-done"); });
-      var todoSeq = stepsWithWindow(todoLog, todoItems.length, 0.32, function (i) { todoItems[i].classList.add("is-done"); });
-      /* ručně: klepnutí na úkol ho odškrtne / vrátí; první zásah přebírá řízení (zruší časovanou sekvenci i krokování scrollem).
-         Hlavička okna slouží jako nápověda a na konci jako potvrzení. */
-      var todoHead = todoLog.querySelector(".git-cmd .tok-comment"), todoActed = false;
-      var todoHeadTxt = todoHead ? todoHead.textContent : "";
-      var todoMouse = window.matchMedia("(hover:hover) and (pointer:fine)").matches;
-      var todoSync = function () {
-        if (!todoHead) return;
-        var all = todoItems.every(function (it) { return it.classList.contains("is-done"); });
-        todoHead.textContent = all && todoActed ? "// kampaň připravena ✓" : (todoActed ? todoHeadTxt : (todoMouse ? "// klikni na úkol" : "// klepni na úkol"));
-      };
-      todoLog.classList.add("is-tap");
-      todoSync();
-      todoLog.addEventListener("click", function (e) {
-        var it = e.target.closest(".todo-item");
-        if (!it) return;
-        todoSeq.cancel(); todoActed = true;
-        it.classList.toggle("is-done");
-        if (navigator.vibrate) navigator.vibrate(8);
-        todoSync();
+  /* Stavěný web u kroků (web.html, #sb): okno s ukázkovým webem se skládá po krocích (lístečky -> kostra -> barvy ->
+     obsah a kód -> spuštění -> úpravy). Stav je jen sada tříd g1..g5, všechno ostatní dělá CSS. Od 1200 px ho řídí scroll
+     (čtecí linka na 72 % výšky okna, oběma směry), pod 1200 px je okno až pod kroky a přehraje se samo, jakmile je vidět
+     celé. Klik/klepnutí = další krok. Po pátém kroku přibývají drobné úpravy (nejvýš čtyři, jen když je okno vidět).
+     Tentýž blok přidává k nadpisům kroků štítky [ ] / [běží] / [hotovo ✓] (poslední zůstává [běží dál]). */
+  (function () {
+    var sb = document.getElementById("sb");
+    if (!sb) return;
+    var reduce = reduceMotion;
+    var chip = sb.querySelector(".sb-chip"), commit = sb.querySelector(".sb-commit");
+    var labels = ["prázdno", "zadání", "návrh", "vývoj", "online", "v1.1"];
+    var log = [
+      '<span class="tok-comment">// klepni a projdi kroky</span>',
+      '<span class="tok-kw">a3f9c2</span> <span class="tok-fn">zadání:</span> jasný rozsah',
+      '<span class="tok-kw">7be0d1</span> <span class="tok-fn">návrh:</span> ještě o pixel',
+      '<span class="tok-kw">91c44a</span> <span class="tok-fn">vývoj:</span> čtu každý diff',
+      '<span class="tok-kw">d00dfe</span> <span class="tok-fn">spuštění:</span> bez paniky',
+      '<span class="tok-kw">5c2e8b</span> <span class="tok-fn">péče:</span> web žije dál'
+    ];
+    var wide = wideMq;
+    var cur = -1, manual = false, lastN = -1, calls = [];
+    var newStrip = sb.querySelector(".sb-new");
+    var msgs = ["rychlejší košík", "nový banner", "opravený formulář", "lepší kontrast"];
+    var tick = 0, loopCall = null;
+    function hint() { return !wide.matches ? ' <span class="tok-comment">↻ klepni</span>' : ""; }
+    function hash() { return Math.random().toString(16).slice(2, 8); }
+    function stopLoop() { if (loopCall) { loopCall.kill(); loopCall = null; } }
+    /* po spuštění web žije dál: každých pár vteřin drobná úprava a vyšší verze (nejvýš čtyři, jen když je okno vidět) */
+    function startLoop() {
+      stopLoop();
+      if (reduce || tick >= msgs.length) return;
+      loopCall = gsap.delayedCall(4.5, function () {
+        if (cur !== 5) return;
+        var r = sb.getBoundingClientRect();
+        if (r.bottom > 0 && r.top < window.innerHeight && !document.hidden) {
+          var m = msgs[tick++];
+          chip.textContent = "[v1." + (tick + 1) + "]";
+          commit.innerHTML = '<span class="tok-kw">' + hash() + '</span> <span class="tok-fn">péče:</span> ' + m + hint();
+          newStrip.textContent = "+ " + m;
+          sb.classList.add("is-tick");
+          gsap.delayedCall(0.95, function () { sb.classList.remove("is-tick"); });
+        }
+        startLoop();
       });
     }
+    function set(n) {
+      if (n === cur) return;
+      cur = n;
+      for (var k = 1; k <= 5; k++) sb.classList.toggle("g" + k, n >= k);
+      chip.textContent = "[" + labels[n] + "]";
+      /* mimo široký displej se po doběhnutí hodí připomenout, že jde okno přehrát znovu */
+      commit.innerHTML = log[n] + (n === 5 ? hint() : "");
+      stopLoop();
+      if (n !== 5) { tick = 0; newStrip.textContent = "+ novinka"; }
+      else startLoop();
+    }
+    stepTags();
+
+    set(0);
+    if (reduce) { set(5); return; }
+
+    function sync() {
+      if (!wide.matches) return;
+      var n = readStep();
+      if (n !== lastN) { lastN = n; manual = false; set(n); }
+    }
+    window.addEventListener("scroll", sync, { passive: true });
+    window.addEventListener("resize", sync);
+    sync();
+
+    /* pod 1200 px je okno až pod seznamem kroků: přehraje se samo, jakmile se objeví */
+    var times = [0.3, 1.4, 3.5, 5.2, 6.8];
+    ScrollTrigger.create({
+      trigger: sb, start: "top 55%", once: true, /* až je okno vidět celé, jinak by začátek proběhl mimo obrazovku */
+      onEnter: function () {
+        if (wide.matches) return;
+        times.forEach(function (t, i) { calls.push(gsap.delayedCall(t, function () { if (!manual) set(i + 1); })); });
+      }
+    });
+
+    sb.addEventListener("click", function () {
+      manual = true;
+      calls.forEach(function (c) { c.kill(); });
+      set(cur >= 5 ? 1 : cur + 1);
+    });
+  })();
+
+  /* Kampaň u kroků (marketing.html, #cm): okno se skládá po krocích (cíl -> měření -> kampaně -> ladění -> přehled), pak každý týden
+     drobná úprava (nejvýš čtyři, jen když je okno vidět). Chování stejné jako stavěný web: od 1200 px řídí scroll (čtecí linka 72 %),
+     níže se přehraje samo, jakmile je vidět celé; klik/klepnutí = další krok. Štítky u kroků přidává stepTags(). */
+(function () {
+  var cm = document.getElementById("cm");
+  if (!cm) return;
+  var reduce = reduceMotion;
+  var wide = wideMq;
+  var chip = cm.querySelector(".cm-chip"), log = cm.querySelector(".cm-log"), now = cm.querySelector(".cm-now");
+  var labels = ["prázdno", "cíl", "měření", "kampaně", "ladění", "týden 4"];
+  var nowTxt = ["", "cíl 90 Kč", "cíl 90 Kč", "cíl 90 Kč", "teď 99 Kč", "teď 83 Kč"];
+  var logs = [
+    '<span class="tok-comment">// klepni a projdi kroky</span>',
+    '<span class="tok-fn">cíl:</span> objednávka do 90 Kč',
+    '<span class="tok-fn">měření:</span> konverze zapnuty',
+    '<span class="tok-fn">kampaně:</span> tři skupiny',
+    '<span class="tok-fn">ladění:</span> klíčová slova upravena',
+    '<span class="tok-fn">přehled:</span> pod cílem ✓'
+  ];
+  var ticks = [
+    { m: "vyřazeno 3 dotazy", v: 80 },
+    { m: "nabídky −8 %", v: 77 },
+    { m: "nový inzerát", v: 75 },
+    { m: "rozpočet → Shopping", v: 73 }
+  ];
+  var cur = -1, manual = false, lastN = -1, calls = [], tick = 0, loopCall = null;
+  function hint() { return !wide.matches ? ' <span class="tok-comment">↻ klepni</span>' : ""; }
+  function stopLoop() { if (loopCall) { loopCall.kill(); loopCall = null; } }
+  function setT(n) { for (var k = 1; k <= 4; k++) cm.classList.toggle("t" + k, n >= k); }
+  function startLoop() {
+    stopLoop();
+    if (reduce || tick >= ticks.length) return;
+    loopCall = gsap.delayedCall(4.5, function () {
+      if (cur !== 5) return;
+      var r = cm.getBoundingClientRect();
+      if (r.bottom > 0 && r.top < window.innerHeight && !document.hidden) {
+        var t = ticks[tick++];
+        setT(tick);
+        chip.textContent = "[týden " + (4 + tick) + "]";
+        now.textContent = "teď " + t.v + " Kč";
+        log.innerHTML = '<span class="tok-fn">týden ' + (4 + tick) + ':</span> ' + t.m + (tick === ticks.length ? hint() : "");
+        cm.classList.add("is-tick");
+        gsap.delayedCall(0.95, function () { cm.classList.remove("is-tick"); });
+      }
+      startLoop();
+    });
   }
+  function set(n) {
+    if (n === cur) return;
+    cur = n;
+    for (var k = 1; k <= 5; k++) cm.classList.toggle("g" + k, n >= k);
+    stopLoop(); tick = 0; setT(0);
+    chip.textContent = "[" + labels[n] + "]";
+    now.textContent = nowTxt[n];
+    log.innerHTML = logs[n] + (n === 5 ? hint() : "");
+    if (n === 5) startLoop();
+  }
+  stepTags();
+
+  set(0);
+  if (reduce) { set(5); return; }
+  function sync() {
+    if (!wide.matches) return;
+    var n = readStep();
+    if (n !== lastN) { lastN = n; manual = false; set(n); }
+  }
+  window.addEventListener("scroll", sync, { passive: true });
+  window.addEventListener("resize", sync);
+  sync();
+  /* pod 1200 px je okno až pod seznamem kroků: přehraje se samo, jakmile je vidět celé */
+  var times = [0.3, 1.3, 2.6, 3.9, 5.6];
+  ScrollTrigger.create({
+    trigger: cm, start: "top 55%", once: true,
+    onEnter: function () {
+      if (wide.matches) return;
+      times.forEach(function (t, i) { calls.push(gsap.delayedCall(t, function () { if (!manual) set(i + 1); })); });
+    }
+  });
+  cm.addEventListener("click", function () {
+    manual = true;
+    calls.forEach(function (c) { c.kill(); });
+    set(cur >= 5 ? 1 : cur + 1);
+  });
+})();
 
   /* ---------------- Galerie: fotky se při odkrytí "vyvolají" (rozmazané a ztlumené → ostré) ----------------
      Jen filter na <img> (ne transform: ten má CSS transition pro hover). Na mobilu bez blur, ať to
