@@ -5,6 +5,12 @@
 (function () {
   "use strict";
 
+  /* Detekce slabého HW (≤ 4 logická jádra) je od 2026-12-14 VYPNUTÁ: všichni dostávají plnou verzi
+     (Lenis, vlákna u tlačítek, logo z teček, blur v tweenech, 140 částic, sklo navbaru). Zpět zapneš
+     změnou na true — řídí to třída html.weak-hw, weakHardware (script.js) i vlákna/Lenis/blur (page.js). */
+  var WEAK_HW_DETECT = false;
+  var fewCores = WEAK_HW_DETECT && !!(navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
+
   /* [debug] v patičce: vývojářský režim (debug.min.js) se stáhne až po kliknutí,
      nebo hned po načtení, když je v URL ?debug / v sessionStorage zůstal zapnutý.
      Zrcadleno v script.js a page.js. Spouští se před GSAP, ať nezávisí na animacích. */
@@ -109,7 +115,7 @@
      bez toho stál ~150 ms LCP na mobilním Lighthouse, aniž by tam běžel). */
   if (!reduceMotion && !isMobile &&
       window.matchMedia("(hover: hover) and (pointer: fine)").matches &&
-      !(navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4)) {
+      !fewCores) {
     var ls = document.createElement("script");
     ls.src = "/assets/vendor/lenis/lenis-1.3.20.min.js";
     ls.onload = function () { startLenis(); };
@@ -416,7 +422,7 @@
      Plátno je jen v okolí tlačítka, leží pod ním a mimo animaci je schované (rAF neběží).
      Jen myš; vypnuto při omezeném pohybu a na slabém HW. */
   (function () {
-    var weak = !!(navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
+    var weak = fewCores;
     if (reduceMotion || weak || !window.matchMedia("(hover:hover) and (pointer:fine)").matches) return;
     var COUNT = 6, REACH = 100, WIDTH = 1.5, WAVE = 11;
     var PAD = Math.ceil(REACH * 1.35 + 40);
@@ -1003,7 +1009,7 @@
   /* ================= Hero a efekty (jen bez reduced-motion) =================
      Reduced-motion uživatelé dostanou obsah rovnou: CSS (.js .hero-in, .reveal-wipe, …)
      skrývá věci jen mimo @media (prefers-reduced-motion: reduce). */
-  var weakHw = !!(navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
+  var weakHw = fewCores;
   document.documentElement.classList.toggle("weak-hw", weakHw);   /* stejná třída jako na homepage (script.js): CSS ztišení blur navbaru a mobilního menu */
   var blurOk = !weakHw;
   var blurIn = function (px) { return blurOk ? { filter: "blur(" + px + "px)" } : {}; };

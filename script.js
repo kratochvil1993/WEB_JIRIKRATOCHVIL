@@ -46,6 +46,12 @@
      reakce). Jen transform/opacity — žádný pin, žádný velký blur. */
   var mobileFx = isMobile && !reduceMotion;
 
+  /* Detekce slabého HW (≤ 4 logická jádra) je od 2026-12-14 VYPNUTÁ: všichni dostávají plnou verzi
+     (Lenis, vlákna u tlačítek, logo z teček, blur v tweenech, 140 částic, sklo navbaru). Zpět zapneš
+     změnou na true — řídí to třída html.weak-hw, weakHardware (script.js) i vlákna/Lenis/blur (page.js). */
+  var WEAK_HW_DETECT = false;
+  var fewCores = WEAK_HW_DETECT && !!(navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
+
   /* Desktop-width machines with few CPU cores tend to pair with weak
      integrated GPUs (older/budget laptops) — a real FPS benchmark would be
      more accurate but has to run *after* the heavy stuff is already built
@@ -61,12 +67,11 @@
      load. Any future animated-`filter` tween or particle-cap change should
      be checked against `weakHardware` too, same as lowPower's own mirroring
      rule below. */
-  var weakHardware = !lowPower && !!(navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
+  var weakHardware = !lowPower && fewCores;
   /* The CSS class follows the core count alone, NOT weakHardware: phones are
      always lowPower (weakHardware is false there), but the weak-hw CSS rules
      (lighter navbar blur, mobile menu overlay without backdrop-filter) are
      meant for them too. page.js sets the same class on the subpages. */
-  var fewCores = !!(navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
   document.documentElement.classList.toggle("weak-hw", fewCores);
 
   /* Vzkaz v konzoli pro ty, kdo otevřou devtools (stejný text jako v page.js na podstránkách); [perf] řádek pod ním je diagnostika. */
@@ -500,7 +505,7 @@
      Plátno je jen v okolí tlačítka, leží pod ním a mimo animaci je schované (rAF neběží).
      Jen myš; vypnuto při omezeném pohybu a na slabém HW. */
   (function () {
-    var weak = !!(navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
+    var weak = fewCores;
     if (reduceMotion || weak || !window.matchMedia("(hover:hover) and (pointer:fine)").matches) return;
     var COUNT = 6, REACH = 100, WIDTH = 1.5, WAVE = 11;
     var PAD = Math.ceil(REACH * 1.35 + 40);
